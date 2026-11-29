@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANOVA en Ciencias del Mar | Tarjetas de Aprendizaje</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes académicas y matemáticas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Tipografía académica clásica tipo Times New Roman / STIX Two Text para ecuaciones */
+    .math-eq {
+      font-family: 'Times New Roman', 'STIX Two Text', Georgia, serif;
+      letter-spacing: 0.015em;
+    }
+
+    .math-eq i, .math-eq var {
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .math-eq sub {
+      font-size: 0.74em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.24em;
+      font-style: italic;
+    }
+
+    .math-eq sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.45em;
+    }
+
+    /* Animaciones suaves */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-reveal {
+      animation: fadeSlideUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Barra de desplazamiento personalizada */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0284c7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50">
+
+  <!-- Barra Superior de Navegación -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-sky-900/70">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center shadow-inner shrink-0">
+          <!-- Icono SVG Oceanografía / Estadística -->
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.483 0 4.345-1.5 6-3 1.655 1.5 3.517 3 6 3s4.345-1.5 6-3M3 19c2.483 0 4.345-1.5 6-3 1.655 1.5 3.517 3 6 3s4.345-1.5 6-3M7 9l3-3 4 4 5-5" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="appTitle" class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            ANOVA en Ciencias del Mar
+          </h1>
+          <p id="appSubtitle" class="text-xs text-sky-300 font-medium">
+            Diseño Experimental y Modelos Lineales · Prof. J. J. Zubcoff (UA)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3 ml-auto">
+        <!-- Contador de Progreso y Puntuación -->
+        <div class="bg-slate-800/95 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-3 text-xs sm:text-sm">
+          <div>
+            <span id="headerCardLabel" class="text-slate-400">Tarjeta:</span>
+            <span id="headerCardProgress" class="font-bold text-sky-300 ml-1">1 / 10</span>
+          </div>
+          <span class="text-slate-600">|</span>
+          <div>
+            <span id="headerScoreLabel" class="text-slate-400">Aciertos:</span>
+            <span id="scoreDisplay" class="font-bold text-emerald-400 ml-1">0 / 0</span>
+          </div>
+        </div>
+
+        <!-- Botón Chuleta y Guía Rápida ANOVA -->
+        <button onclick="toggleGuide(true)" class="bg-sky-600 hover:bg-sky-500 active:scale-95 transition text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer">
+          <span id="guideOpenBtnText">📖 Chuleta y Guía Rápida ANOVA</span>
+        </button>
+
+        <!-- Selector Dinámico de Idioma ESP / ENG (Arriba a la derecha) -->
+        <div class="bg-slate-800 border border-slate-700 p-1 rounded-xl flex items-center text-xs font-bold shrink-0" role="group" aria-label="Language selector">
+          <button id="langBtnEs" onclick="setLanguage('es')" class="px-2.5 py-1 rounded-lg transition bg-sky-600 text-white cursor-pointer">
+            ESP
+          </button>
+          <button id="langBtnEn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg transition text-slate-300 hover:text-white cursor-pointer">
+            ENG
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Progreso -->
+    <div class="w-full bg-slate-800 h-1.5">
+      <div id="progressBar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-1.5 transition-all duration-500" style="width: 10%"></div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Navegador rápido de tarjetas (Píldoras 1..10) -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <div id="cardPills" class="flex flex-wrap items-center gap-1.5">
+        <!-- Generado por JS -->
+      </div>
+      <span id="cardCounterText" class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+        Tarjeta 1 de 10
+      </span>
+    </div>
+
+    <!-- Vista de Tarjeta Activa -->
+    <div id="quizContainer" class="space-y-6">
+      
+      <!-- Tarjeta del Enunciado y Opciones -->
+      <section id="flashcard" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all">
+        
+        <!-- Cabecera de la Tarjeta -->
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="topicBadge" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold px-2.5 py-0.5 rounded-lg">
+              Ecología Marina
+            </span>
+            <span id="designTypeBadge" class="hidden bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold px-2.5 py-0.5 rounded-lg">
+              Diseño Ortogonal
+            </span>
+          </div>
+          <span id="selectModelPrompt" class="text-xs text-slate-300 font-medium">Selecciona el modelo lineal aditivo</span>
+        </div>
+
+        <!-- Cuerpo del Enunciado -->
+        <div class="p-5 sm:p-7">
+          <h2 id="questionText" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed mb-5">
+            <!-- Enunciado -->
+          </h2>
+
+          <!-- Bloque de Pista: Factores Experimentales vs. Replicación (Separados estrictamente) -->
+          <div class="mb-6">
+            <button id="hintBtn" onclick="toggleFactorHint()" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3.5 py-2 rounded-xl transition inline-flex items-center gap-1.5 cursor-pointer">
+              <span id="hintBtnText">💡 Ver pista de factores y replicación</span>
+            </button>
+
+            <div id="hintDetailsBox" class="hidden bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-3">
+              <!-- Factores Experimentales -->
+              <div>
+                <div id="hintFactorsTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                  Factores Experimentales:
+                </div>
+                <div id="factorTagsContainer" class="flex flex-wrap gap-2">
+                  <!-- Badges exclusivos de factores -->
+                </div>
+              </div>
+
+              <!-- Replicación (Separada visualmente de los factores) -->
+              <div class="pt-2.5 border-t border-slate-200/80 flex items-center gap-2 text-xs text-slate-700">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-sky-100 text-sky-700 font-bold math-eq italic">n</span>
+                <span id="replicationInfoText" class="font-medium">
+                  <!-- Replicación separada -->
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Opciones de Modelos Lineales -->
+          <div id="optionsList" class="space-y-3">
+            <!-- Botones de respuesta -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel Didáctico de 4 Bloques (Aparece al responder) -->
+      <section id="explanationPanel" class="hidden animate-reveal space-y-4">
+        
+        <!-- Banner de Resultado Inmediato -->
+        <div id="resultBanner" class="rounded-2xl p-4 sm:p-5 border flex items-start gap-3.5 shadow-xs">
+          <!-- Contenido dinámico -->
+        </div>
+
+        <!-- Cuadrícula de Aprendizaje Profundo (4 bloques) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- 1. Solución y Desglose del Modelo -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm mb-2.5">
+              <span class="text-base">✅</span>
+              <h3 id="panelTitleSolution">Solución y Desglose del Modelo</h3>
+            </div>
+            <p id="solutionBreakdown" class="text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <!-- 2. Errores Comunes y Equivocaciones -->
+          <div class="bg-white rounded-2xl p-5 border border-rose-200/80 shadow-xs">
+            <div class="flex items-center gap-2 text-rose-800 font-bold text-sm mb-2.5">
+              <span class="text-base">⚠️</span>
+              <h3 id="panelTitleErrors">Errores Comunes y Equivocaciones</h3>
+            </div>
+            <p id="commonErrors" class="text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <!-- 3. Consejos Clave (Tips de Estudio) -->
+          <div class="bg-amber-50/80 rounded-2xl p-5 border border-amber-200 shadow-xs">
+            <div class="flex items-center gap-2 text-amber-900 font-bold text-sm mb-2.5">
+              <span class="text-base">💡</span>
+              <h3 id="panelTitleTips">Consejos Clave (Tips de Estudio)</h3>
+            </div>
+            <p id="studyTips" class="text-sm text-amber-950/90 leading-relaxed"></p>
+          </div>
+
+          <!-- 4. Cuestiones Relacionadas (F-ratio, GL y Post-Hoc) -->
+          <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-200 shadow-xs">
+            <div class="flex items-center gap-2 text-sky-900 font-bold text-sm mb-2.5">
+              <span class="text-base">🔗</span>
+              <h3 id="panelTitleRelated">Cuestiones Relacionadas (F-ratio, GL y Post-Hoc)</h3>
+            </div>
+            <div id="relatedConcepts" class="text-sm text-sky-950/90 leading-relaxed space-y-2"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Controles de Navegación Inferior -->
+      <div class="flex items-center justify-between pt-2">
+        <button id="prevBtn" onclick="navigateCard(-1)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm border border-slate-300 shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+          <span id="prevBtnText">← Anterior</span>
+        </button>
+
+        <button id="nextBtn" onclick="navigateCard(1)" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <span id="nextBtnText">Siguiente Tarjeta →</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pantalla Final de Resumen y Resultados -->
+    <div id="summaryContainer" class="hidden animate-reveal bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8">
+      <div class="text-center max-w-xl mx-auto mb-8">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 text-white flex items-center justify-center mx-auto mb-4 shadow-md text-3xl">
+          🎓
+        </div>
+        <h2 id="summaryMainTitle" class="text-2xl font-bold text-slate-800 mb-2">¡Repaso Completado!</h2>
+        <p id="finalScoreSummary" class="text-slate-600 text-base"></p>
+      </div>
+
+      <!-- Desglose por tipo de diseño -->
+      <div id="categoryBreakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <!-- Se llena dinámicamente -->
+      </div>
+
+      <!-- Listado de revisión rápida -->
+      <div class="mb-8">
+        <h3 id="summaryReviewHeading" class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Revisión por tarjeta (haz clic para volver a ver la ficha)</h3>
+        <div id="reviewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Items de revisión -->
+        </div>
+      </div>
+
+      <!-- Botones de acción final -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="retryWrongBtn" onclick="retryMissedOnly()" class="hidden px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm shadow transition cursor-pointer">
+          Repasar solo las falladas
+        </button>
+        <button id="resetAllBtn" onclick="resetAll()" class="px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm shadow transition cursor-pointer">
+          Reiniciar todo el cuestionario
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal / Panel Lateral Deslizable 'Chuleta y Guía Rápida ANOVA' -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="toggleGuide(false)"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-2xl bg-white shadow-2xl flex flex-col overflow-hidden animate-reveal">
+      
+      <!-- Cabecera del Modal -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-slate-700 shrink-0">
+        <div>
+          <h2 id="guideModalTitle" class="font-bold text-lg text-sky-300">📖 Chuleta y Guía Rápida ANOVA</h2>
+          <p id="guideModalSubtitle" class="text-xs text-slate-300">Diseño Experimental · Prof. Jose Jacobo Zubcoff (Universidad de Alicante)</p>
+        </div>
+        <button id="closeGuideBtn" onclick="toggleGuide(false)" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer" title="Cerrar panel">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navegación por Pestañas de la Chuleta -->
+      <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex flex-wrap gap-1.5 shrink-0">
+        <button onclick="switchGuideTab(1)" id="tabBtn1" class="guide-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition cursor-pointer">1. Fijos vs Aleatorios</button>
+        <button onclick="switchGuideTab(2)" id="tabBtn2" class="guide-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 hover:bg-slate-200 transition cursor-pointer">2. Ortogonal vs Anidado</button>
+        <button onclick="switchGuideTab(3)" id="tabBtn3" class="guide-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 hover:bg-slate-200 transition cursor-pointer">3. GL y Estimas CM</button>
+        <button onclick="switchGuideTab(4)" id="tabBtn4" class="guide-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 hover:bg-slate-200 transition cursor-pointer">4. Supuestos y Transf.</button>
+        <button onclick="switchGuideTab(5)" id="tabBtn5" class="guide-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 hover:bg-slate-200 transition cursor-pointer">5. Independencia</button>
+      </div>
+
+      <!-- Contenido Desplazable de la Chuleta (Renderizado dinámicamente según idioma) -->
+      <div id="guideContentContainer" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed flex-1">
+        <!-- Se llena dinámicamente por JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Pie de página limpio -->
+  <footer id="footerText" class="text-center py-4 text-xs text-slate-500 border-t border-slate-200 bg-white">
+    Herramienta interactiva de estudio · Diseño Experimental y Análisis de la Varianza (ANOVA) en Ciencias del Mar
+  </footer>
+
+  <!-- Lógica de la Aplicación -->
+  <script>
+    // Diccionario completo de interfaz y Guía Rápida / Chuleta en Español (es) e Inglés (en)
+    const i18n = {
+      es: {
+        pageTitle: "ANOVA en Ciencias del Mar | Tarjetas de Aprendizaje",
+        appTitle: "ANOVA en Ciencias del Mar",
+        appSubtitle: "Diseño Experimental y Modelos Lineales · Prof. J. J. Zubcoff (UA)",
+        headerCardLabel: "Tarjeta:",
+        headerScoreLabel: "Aciertos:",
+        guideOpenBtnText: "📖 Chuleta y Guía Rápida ANOVA",
+        cardCounterText: (curr, total) => `Tarjeta ${curr} de ${total}`,
+        pillTooltip: (num) => `Ir a la tarjeta ${num}`,
+        selectModelPrompt: "Selecciona el modelo lineal aditivo",
+        hintBtnText: "💡 Ver pista de factores y replicación",
+        hintFactorsTitle: "Factores Experimentales:",
+        panelTitleSolution: "Solución y Desglose del Modelo",
+        panelTitleErrors: "Errores Comunes y Equivocaciones",
+        panelTitleTips: "Consejos Clave (Tips de Estudio)",
+        panelTitleRelated: "Cuestiones Relacionadas (F-ratio, GL y Post-Hoc)",
+        prevBtnText: "← Anterior",
+        nextBtnText: "Siguiente Tarjeta →",
+        viewSummaryBtnText: "Ver Resumen Final",
+        bannerCorrectTitle: "¡Respuesta Correcta!",
+        bannerCorrectDesc: "Modelo lineal aditivo correcto:",
+        bannerWrongTitle: "Respuesta Incorrecta — Revisa la estructura del diseño",
+        bannerWrongDesc: "El modelo lineal correcto es:",
+        summaryMainTitle: "¡Repaso Completado!",
+        summaryScore: (c, t, pct) => `Has acertado <strong>${c} de ${t}</strong> tarjetas (${pct}%).`,
+        summaryUnanswered: (u) => ` Quedaron ${u} sin responder.`,
+        catTitles: {
+          Ortogonal: "Diseños Ortogonales",
+          Anidado: "Diseños Anidados",
+          Mixto: "Diseños Mixtos"
+        },
+        catAccuracyPct: (pct) => `${pct}% de acierto`,
+        summaryReviewHeading: "Revisión por tarjeta (haz clic para volver a ver la ficha)",
+        statusUnanswered: "Sin responder",
+        statusCorrect: "Correcto",
+        statusWrong: "Fallado",
+        retryWrongBtn: (n) => `Repasar solo las ${n} falladas / pendientes`,
+        resetAllBtn: "Reiniciar todo el cuestionario",
+        guideModalTitle: "📖 Chuleta y Guía Rápida ANOVA",
+        guideModalSubtitle: "Diseño Experimental · Prof. Jose Jacobo Zubcoff (Universidad de Alicante)",
+        closeGuideTooltip: "Cerrar panel",
+        guideTabs: [
+          "1. Fijos vs Aleatorios",
+          "2. Ortogonal vs Anidado",
+          "3. GL y Estimas CM",
+          "4. Supuestos y Transf.",
+          "5. Independencia"
+        ],
+        footerText: "Herramienta interactiva de estudio · Diseño Experimental y Análisis de la Varianza (ANOVA) en Ciencias del Mar",
+        guideSections: {
+          1: `
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-4">
+              <h3 class="font-bold text-emerald-950 text-base mb-2">1. Factores Fijos vs. Factores Aleatorios</h3>
+              <ul class="space-y-2.5">
+                <li><strong class="text-emerald-800">Factor Fijo:</strong> Existe una hipótesis biológica o ecológica subyacente sobre sus niveles concretos y todos los niveles relevantes están incluidos en el estudio (ej. <em>Protegido vs. No Protegido, Somero vs. Profundo, Invierno vs. Verano</em>).</li>
+                <li><strong class="text-emerald-800">Factor Aleatorio:</strong> No hay hipótesis sobre niveles particulares; se incluyen al azar para medir variabilidad espacial o temporal (ej. <em>Sitios, Playas, Transectos, Años</em>). <strong>Un factor aleatorio puede ser ortogonal a otro factor o estar anidado en otro factor (puede adoptar cualquier forma según cómo se estructure el muestreo).</strong></li>
+                <li><strong class="text-sky-800">Regla Estructural:</strong> Todo factor anidado es <strong>SIEMPRE aleatorio</strong>. Además, recuerda que <strong>las réplicas (<i>n</i>) NO son un factor</strong>, sino las observaciones independientes que estiman el error residual (<i>e</i>).</li>
+              </ul>
+            </div>
+            <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-4">
+              <h3 class="font-bold text-rose-950 text-base mb-1.5">Regla de Oro de los Tests a Posteriori (SNK, Tukey HSD)</h3>
+              <p class="text-rose-900">Las comparaciones múltiples <em>a posteriori</em> se realizan <strong>ÚNICAMENTE sobre factores FIJOS</strong> (o interacciones entre factores fijos) que resulten estadísticamente significativos y tengan <strong>más de 2 niveles</strong>.</p>
+              <p class="mt-2 font-semibold text-rose-800">🚫 NUNCA se hacen tests a posteriori en factores aleatorios ni en factores anidados.</p>
+            </div>
+          `,
+          2: `
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4">
+              <h3 class="font-bold text-sky-950 text-base mb-2">2. Ortogonal (Cruzado) vs. Anidado (Jerárquico)</h3>
+              <ul class="space-y-2.5">
+                <li><strong class="text-sky-800">Ortogonal:</strong> Se muestrean los <em>mismos</em> niveles de un factor en todos los niveles del otro (ej. pleamar y bajamar en todas las estaciones, o los mismos 3 años en ambos sedimentos). Permite estudiar su <strong>interacción</strong> (<span class="math-eq"><i>A</i> × <i>B</i></span>). Si la interacción entre factores fijos es significativa, se interpreta <em>solo</em> la interacción y no los efectos principales por separado.</li>
+                <li><strong class="text-sky-800">Anidado:</strong> Los niveles del factor anidado son <em>distintos</em> para cada nivel del factor donde anida (ej. 3 praderas distintas en hábitat somero y 3 diferentes en profundo). Se denota con paréntesis <span class="math-eq"><i>P</i>(<i>H</i>)<sub>j(i)</sub></span> y <strong>no existe interacción</strong> entre ambos.</li>
+                <li><strong class="text-sky-800">Si no está anidado, es ortogonal:</strong> Si un factor <var>M</var> se repite dentro de un factor anidado <span class="math-eq"><i>E</i>(<i>B</i>)</span>, surge la interacción cruzada <span class="math-eq"><i>M</i> × <i>E</i>(<i>B</i>)</span>.</li>
+              </ul>
+            </div>
+            <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4">
+              <h3 class="font-bold text-amber-950 text-base mb-1.5">Criterio de Pooling y Optimización</h3>
+              <ul class="space-y-2">
+                <li><strong>Pooling (eliminación de factor anidado):</strong> Solo es válido eliminar un factor anidado del modelo para ganar grados de libertad si su p-valor es <strong><i>p</i> &gt; 0.25</strong>, indicándolo expresamente en los resultados.</li>
+                <li><strong>Optimización de potencia:</strong> En diseños mixtos/anidados, la potencia estadística depende del número de niveles del <strong>factor aleatorio</strong> (denominador de <var>F</var>), por lo que conviene aumentar sitios/playas antes que réplicas internas.</li>
+              </ul>
+            </div>
+          `,
+          3: `
+            <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-4">
+              <h3 class="font-bold text-indigo-950 text-base mb-2">3. Cálculo de Grados de Libertad (g.l.)</h3>
+              <ul class="space-y-2">
+                <li><strong>Factor principal (<i>P</i> con <i>p</i> niveles):</strong> <span class="math-eq"><i>p</i> - 1</span></li>
+                <li><strong>Interacción ortogonal (<i>P</i> × <i>R</i>):</strong> <span class="math-eq">(<i>p</i> - 1)(<i>r</i> - 1)</span></li>
+                <li><strong>Factor anidado (<i>S</i>(<i>P</i> × <i>R</i>) con <i>s</i> sitios):</strong> <span class="math-eq">(<i>s</i> - 1) · <i>p</i> · <i>r</i></span> (los factores fuera del paréntesis restan 1; los factores dentro del paréntesis multiplican enteros).</li>
+                <li><strong>Error Residual (<i>e</i> con <i>n</i> réplicas):</strong> <span class="math-eq">(<i>n</i> - 1) · <i>p</i> · <i>r</i> · <i>s</i></span></li>
+                <li><strong>Total:</strong> <span class="math-eq"><i>N</i> - 1 = (<i>p</i> · <i>r</i> · <i>s</i> · <i>n</i>) - 1</span></li>
+              </ul>
+            </div>
+            <div class="bg-slate-100 border border-slate-300 rounded-xl p-4">
+              <h3 class="font-bold text-slate-900 text-base mb-2">Reglas para Estimas de Cuadrados Medios (CM)</h3>
+              <p class="mb-2 text-xs text-slate-600">Para hallar el denominador exacto de <var>F</var> mediante la tabla de subíndices (donde filas = términos del modelo y columnas = subíndices):</p>
+              <ul class="space-y-1.5 text-xs">
+                <li>1. Si el subíndice de la columna <strong>NO aparece</strong> en la fila → poner el <strong>símbolo del número de niveles</strong> (ej. <i>p</i>, <i>r</i>, <i>s</i>, <i>n</i>).</li>
+                <li>2. Si el subíndice <strong>SÍ aparece</strong> y está <strong>ANIDADO</strong> (dentro del paréntesis) → poner <strong>1</strong>.</li>
+                <li>3. Si el subíndice <strong>SÍ aparece</strong> fuera del paréntesis: poner <strong>0 si es FIJO</strong>, y <strong>1 si es ALEATORIO</strong>.</li>
+                <li>4. El denominador de <var>F</var> para un término será aquel término inferior cuya estima de CM contenga exactamente los mismos componentes de varianza excepto el del propio factor evaluado.</li>
+              </ul>
+            </div>
+          `,
+          4: `
+            <div class="bg-cyan-50/80 border border-cyan-200 rounded-xl p-4">
+              <h3 class="font-bold text-cyan-950 text-base mb-2">4. Homocedasticidad y Transformaciones de Datos</h3>
+              <p class="mb-2">El supuesto de <strong>homocedasticidad</strong> (homogeneidad de varianzas, evaluado con el test de Cochran o Levene) es esencial en ANOVA. Cuando las varianzas son heterogéneas, se aplica una <strong>transformación</strong> según la naturaleza de la variable:</p>
+              <div class="bg-white rounded-lg p-3 border border-cyan-200 space-y-2 text-xs">
+                <div>• <strong>Conteos / Distribución de Poisson:</strong> <span class="math-eq text-sm font-semibold">√(<i>X</i> + 1)</span></div>
+                <div>• <strong>Concentraciones, tallas, biomasa, tasas o ratios:</strong> <span class="math-eq text-sm font-semibold">log(<i>X</i>)</span> o <span class="math-eq text-sm font-semibold">log(<i>X</i> + 1)</span></div>
+                <div>• <strong>Porcentajes o proporciones (0 a 1):</strong> <span class="math-eq text-sm font-semibold">arcsen(√<i>X</i>)</span></div>
+              </div>
+            </div>
+            <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 space-y-2.5">
+              <h3 class="font-bold text-amber-950 text-base">¿Qué hacer si persiste la Heterocedasticidad tras transformar?</h3>
+              <p class="text-amber-950"><strong>Obligación fundamental en todos los casos:</strong> Siempre se debe <strong>explicar la heterogeneidad de varianzas desde el punto de vista del contexto biológico o experimental del estudio</strong>, describiendo detalladamente qué nivel o tratamiento presenta mayor variabilidad, cuál tiene menor variabilidad y a qué procesos ecológicos se debe.</p>
+              <p class="text-amber-950 font-semibold text-xs uppercase tracking-wider pt-1">Opciones de análisis (ambas exigen dicha explicación):</p>
+              <ul class="space-y-2 text-amber-950">
+                <li><strong>1. Realizar ANOVA con <span class="math-eq"><i>&alpha;</i> = 0.01</span>:</strong> Aplicar un nivel de significación más conservador (<span class="math-eq"><i>&alpha;</i> = 0.01</span>, criterio exclusivo de ANOVA) <strong>y explicar la heterogeneidad de varianzas</strong>.</li>
+                <li><strong>2. Realizar un test no paramétrico (ej. Kruskal-Wallis):</strong> Es una alternativa válida para contrastar rangos, pero teniendo claro que <strong>no soluciona el problema de las varianzas distintas</strong>, por lo que <strong>igualmente es obligatorio explicar la heterogeneidad de varianzas</strong>.</li>
+              </ul>
+            </div>
+          `,
+          5: `
+            <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-4">
+              <h3 class="font-bold text-rose-950 text-base mb-2">5. Amenazas a la Independencia y Pseudorreplicación</h3>
+              <ul class="space-y-2.5">
+                <li><strong class="text-rose-800">Pseudorreplicación (Hurlbert, 1984):</strong> Poner a prueba los efectos de un tratamiento con un término de error experimental inapropiado para la hipótesis (ej. usar mejillones de un mismo acuario como réplicas independientes de salinidad).</li>
+                <li><strong class="text-rose-800">Correlación POSITIVA dentro de tratamientos:</strong> Las réplicas de un mismo grupo se parecen demasiado entre sí → <strong>subestima la varianza residual</strong>, el ratio <var>F</var> es artificialmente alto y <strong>aumenta el Error Tipo I</strong> (falsos positivos).</li>
+                <li><strong class="text-rose-800">Correlación NEGATIVA dentro de tratamientos:</strong> Sobreestima la varianza residual, reduce <var>F</var> y <strong>aumenta el Error Tipo II</strong> (falsos negativos).</li>
+                <li><strong class="text-rose-800">Correlación POSITIVA entre tratamientos:</strong> Subestima la varianza entre grupos → <strong>aumenta el Error Tipo II</strong>.</li>
+              </ul>
+            </div>
+          `
+        }
+      },
+      en: {
+        pageTitle: "ANOVA in Marine Sciences | Interactive Flashcards",
+        appTitle: "ANOVA in Marine Sciences",
+        appSubtitle: "Experimental Design & Linear Models · Prof. J. J. Zubcoff (UA)",
+        headerCardLabel: "Card:",
+        headerScoreLabel: "Score:",
+        guideOpenBtnText: "📖 ANOVA Quick Guide & Cheat Sheet",
+        cardCounterText: (curr, total) => `Card ${curr} of ${total}`,
+        pillTooltip: (num) => `Go to card ${num}`,
+        selectModelPrompt: "Select the additive linear model",
+        hintBtnText: "💡 Show factors & replication hint",
+        hintFactorsTitle: "Experimental Factors:",
+        panelTitleSolution: "Solution & Model Breakdown",
+        panelTitleErrors: "Common Mistakes & Misconceptions",
+        panelTitleTips: "Key Study Tips",
+        panelTitleRelated: "Related Concepts (F-ratio, df & Post-Hoc)",
+        prevBtnText: "← Previous",
+        nextBtnText: "Next Card →",
+        viewSummaryBtnText: "View Final Summary",
+        bannerCorrectTitle: "Correct Answer!",
+        bannerCorrectDesc: "Correct additive linear model:",
+        bannerWrongTitle: "Incorrect Answer — Review the design structure",
+        bannerWrongDesc: "The correct linear model is:",
+        summaryMainTitle: "Practice Completed!",
+        summaryScore: (c, t, pct) => `You scored <strong>${c} out of ${t}</strong> cards (${pct}%).`,
+        summaryUnanswered: (u) => ` ${u} remained unanswered.`,
+        catTitles: {
+          Ortogonal: "Orthogonal Designs",
+          Anidado: "Nested Designs",
+          Mixto: "Mixed Designs"
+        },
+        catAccuracyPct: (pct) => `${pct}% accuracy`,
+        summaryReviewHeading: "Card-by-card review (click to revisit any flashcard)",
+        statusUnanswered: "Unanswered",
+        statusCorrect: "Correct",
+        statusWrong: "Missed",
+        retryWrongBtn: (n) => `Retry only the ${n} missed / pending cards`,
+        resetAllBtn: "Restart full quiz",
+        guideModalTitle: "📖 ANOVA Quick Guide & Cheat Sheet",
+        guideModalSubtitle: "Experimental Design · Prof. Jose Jacobo Zubcoff (University of Alicante)",
+        closeGuideTooltip: "Close panel",
+        guideTabs: [
+          "1. Fixed vs Random",
+          "2. Orthogonal vs Nested",
+          "3. df & MS Estimates",
+          "4. Assumptions & Transf.",
+          "5. Independence"
+        ],
+        footerText: "Interactive study tool · Experimental Design & Analysis of Variance (ANOVA) in Marine Sciences",
+        guideSections: {
+          1: `
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-4">
+              <h3 class="font-bold text-emerald-950 text-base mb-2">1. Fixed Factors vs. Random Factors</h3>
+              <ul class="space-y-2.5">
+                <li><strong class="text-emerald-800">Fixed Factor:</strong> There is an underlying biological or ecological hypothesis regarding its specific levels, and all relevant levels are deliberately included in the study (e.g., <em>Protected vs. Unprotected, Shallow vs. Deep, Winter vs. Summer</em>).</li>
+                <li><strong class="text-emerald-800">Random Factor:</strong> No hypothesis about particular levels; levels are chosen at random to quantify spatial or temporal variability (e.g., <em>Sites, Beaches, Transects, Years</em>). <strong>A random factor can be orthogonal to another factor or nested within another factor (it can take any structural form depending on the sampling design).</strong></li>
+                <li><strong class="text-sky-800">Structural Rule:</strong> Any nested factor is <strong>ALWAYS random</strong>. Furthermore, remember that <strong>replicates (<i>n</i>) are NOT a factor</strong>, but independent observations estimating residual error (<i>e</i>).</li>
+              </ul>
+            </div>
+            <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-4">
+              <h3 class="font-bold text-rose-950 text-base mb-1.5">Golden Rule for Post-Hoc Tests (SNK, Tukey HSD)</h3>
+              <p class="text-rose-900">Multiple <em>a posteriori</em> comparisons are performed <strong>ONLY on FIXED factors</strong> (or interactions between fixed factors) that are statistically significant and have <strong>more than 2 levels</strong>.</p>
+              <p class="mt-2 font-semibold text-rose-800">🚫 NEVER perform post-hoc tests on random factors or nested factors.</p>
+            </div>
+          `,
+          2: `
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4">
+              <h3 class="font-bold text-sky-950 text-base mb-2">2. Orthogonal (Crossed) vs. Nested (Hierarchical)</h3>
+              <ul class="space-y-2.5">
+                <li><strong class="text-sky-800">Orthogonal:</strong> The <em>same</em> levels of one factor are sampled across all levels of the other factor (e.g., high and low tide at every station, or the same 3 years across both sediment types). This allows testing their <strong>interaction</strong> (<span class="math-eq"><i>A</i> × <i>B</i></span>). If an interaction between fixed factors is significant, interpret <em>only</em> the interaction and not the main effects separately.</li>
+                <li><strong class="text-sky-800">Nested:</strong> The levels of the nested factor are <em>distinct</em> for each level of the upper factor (e.g., 3 different meadows in shallow habitat and 3 different meadows in deep habitat). Denoted with parentheses <span class="math-eq"><i>P</i>(<i>H</i>)<sub>j(i)</sub></span>, with <strong>no interaction</strong> between them.</li>
+                <li><strong class="text-sky-800">If not nested, it is orthogonal:</strong> If a factor <var>M</var> is repeated inside a nested factor <span class="math-eq"><i>E</i>(<i>B</i>)</span>, the crossed interaction <span class="math-eq"><i>M</i> × <i>E</i>(<i>B</i>)</span> arises.</li>
+              </ul>
+            </div>
+            <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4">
+              <h3 class="font-bold text-amber-950 text-base mb-1.5">Pooling Criterion & Power Optimization</h3>
+              <ul class="space-y-2">
+                <li><strong>Pooling (removing a nested factor):</strong> Eliminating a nested factor from the model to gain degrees of freedom is valid only if its p-value is <strong><i>p</i> &gt; 0.25</strong>, and must be explicitly reported.</li>
+                <li><strong>Power optimization:</strong> In mixed/nested designs, statistical power depends on the number of levels of the <strong>random factor</strong> (the <var>F</var>-ratio denominator), so increasing sites/beaches is more effective than increasing sub-replicates.</li>
+              </ul>
+            </div>
+          `,
+          3: `
+            <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-4">
+              <h3 class="font-bold text-indigo-950 text-base mb-2">3. Degrees of Freedom (df) Rules</h3>
+              <ul class="space-y-2">
+                <li><strong>Main factor (<i>P</i> with <i>p</i> levels):</strong> <span class="math-eq"><i>p</i> - 1</span></li>
+                <li><strong>Orthogonal interaction (<i>P</i> × <i>R</i>):</strong> <span class="math-eq">(<i>p</i> - 1)(<i>r</i> - 1)</span></li>
+                <li><strong>Nested factor (<i>S</i>(<i>P</i> × <i>R</i>) with <i>s</i> sites):</strong> <span class="math-eq">(<i>s</i> - 1) · <i>p</i> · <i>r</i></span> (factors outside parentheses subtract 1; factors inside parentheses multiply as whole integers).</li>
+                <li><strong>Residual Error (<i>e</i> with <i>n</i> replicates):</strong> <span class="math-eq">(<i>n</i> - 1) · <i>p</i> · <i>r</i> · <i>s</i></span></li>
+                <li><strong>Total:</strong> <span class="math-eq"><i>N</i> - 1 = (<i>p</i> · <i>r</i> · <i>s</i> · <i>n</i>) - 1</span></li>
+              </ul>
+            </div>
+            <div class="bg-slate-100 border border-slate-300 rounded-xl p-4">
+              <h3 class="font-bold text-slate-900 text-base mb-2">Rules for Mean Square (MS) Estimates</h3>
+              <p class="mb-2 text-xs text-slate-600">To identify the exact <var>F</var>-denominator using the subscript table (rows = model terms, columns = subscripts):</p>
+              <ul class="space-y-1.5 text-xs">
+                <li>1. If the column subscript <strong>does NOT appear</strong> in the row → enter the <strong>symbol for the number of levels</strong> (e.g., <i>p</i>, <i>r</i>, <i>s</i>, <i>n</i>).</li>
+                <li>2. If the subscript <strong>DOES appear</strong> and is <strong>NESTED</strong> (inside parentheses) → enter <strong>1</strong>.</li>
+                <li>3. If the subscript <strong>DOES appear</strong> outside parentheses: enter <strong>0 if FIXED</strong>, and <strong>1 if RANDOM</strong>.</li>
+                <li>4. The <var>F</var>-denominator for a term is the lower term whose MS estimate contains the exact same variance components except for the term being tested.</li>
+              </ul>
+            </div>
+          `,
+          4: `
+            <div class="bg-cyan-50/80 border border-cyan-200 rounded-xl p-4">
+              <h3 class="font-bold text-cyan-950 text-base mb-2">4. Homoscedasticity & Data Transformations</h3>
+              <p class="mb-2">The assumption of <strong>homoscedasticity</strong> (homogeneity of variances, tested via Cochran's or Levene's test) is crucial in ANOVA. When variances are heterogeneous, apply a <strong>transformation</strong> matching the variable's distribution:</p>
+              <div class="bg-white rounded-lg p-3 border border-cyan-200 space-y-2 text-xs">
+                <div>• <strong>Counts / Poisson distribution:</strong> <span class="math-eq text-sm font-semibold">√(<i>X</i> + 1)</span></div>
+                <div>• <strong>Concentrations, sizes, biomass, rates, or ratios:</strong> <span class="math-eq text-sm font-semibold">log(<i>X</i>)</span> or <span class="math-eq text-sm font-semibold">log(<i>X</i> + 1)</span></div>
+                <div>• <strong>Percentages or proportions (0 to 1):</strong> <span class="math-eq text-sm font-semibold">arcsin(√<i>X</i>)</span></div>
+              </div>
+            </div>
+            <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 space-y-2.5">
+              <h3 class="font-bold text-amber-950 text-base">What if Heteroscedasticity persists after transformation?</h3>
+              <p class="text-amber-950"><strong>Mandatory requirement in all cases:</strong> You must always <strong>explain the heterogeneity of variances from the biological or experimental context of the study</strong>, detailing which level or treatment exhibits the highest variability, which shows the lowest variability, and the ecological processes driving those differences.</p>
+              <p class="text-amber-950 font-semibold text-xs uppercase tracking-wider pt-1">Analytical options (both require this explanation):</p>
+              <ul class="space-y-2 text-amber-950">
+                <li><strong>1. Run ANOVA with <span class="math-eq"><i>&alpha;</i> = 0.01</span>:</strong> Use a more conservative significance level (<span class="math-eq"><i>&alpha;</i> = 0.01</span>, specific to ANOVA) <strong>and explain the heterogeneity of variances</strong>.</li>
+                <li><strong>2. Run a non-parametric test (e.g., Kruskal-Wallis):</strong> A valid rank-based alternative, keeping in mind that <strong>it does not solve unequal variances</strong>, so <strong>explaining the heterogeneity of variances remains mandatory</strong>.</li>
+              </ul>
+            </div>
+          `,
+          5: `
+            <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-4">
+              <h3 class="font-bold text-rose-950 text-base mb-2">5. Threats to Independence & Pseudoreplication</h3>
+              <ul class="space-y-2.5">
+                <li><strong class="text-rose-800">Pseudoreplication (Hurlbert, 1984):</strong> Testing treatment effects with an experimental error term inappropriate for the hypothesis considered (e.g., treating mussels within the same tank as independent salinity replicates).</li>
+                <li><strong class="text-rose-800">POSITIVE correlation within treatments:</strong> Replicates within the same group are overly similar → <strong>underestimates residual variance</strong>, inflates the <var>F</var>-ratio, and <strong>increases Type I Error</strong> (false positives).</li>
+                <li><strong class="text-rose-800">NEGATIVE correlation within treatments:</strong> Overestimates residual variance, lowers <var>F</var>, and <strong>increases Type II Error</strong> (false negatives).</li>
+                <li><strong class="text-rose-800">POSITIVE correlation between treatments:</strong> Underestimates among-group variance → <strong>increases Type II Error</strong>.</li>
+              </ul>
+            </div>
+          `
+        }
+      }
+    };
+
+    // Banco de datos bilingüe (es / en): 10 casos en Ciencias del Mar
+    const quizData = [
+      {
+        id: 1,
+        designCategory: "Ortogonal",
+        es: {
+          topic: "Biología Pesquera · Reservas Marinas",
+          designLabel: "Ortogonal 2 Factores Fijos",
+          question: "Se evaluó la abundancia de sargos (<i>n</i> = 3 censos) comparando zonas Protegidas y No Protegidas (<i>P</i>) a lo largo de 3 Regiones del Mediterráneo (<i>R</i>), muestreando ambos niveles de protección en las mismas 3 regiones:",
+          factors: [
+            { name: "Protección (P)", detail: "Fijo · 2 niveles" },
+            { name: "Región (R)", detail: "Fijo · 3 niveles · Ortogonal a P" }
+          ],
+          replicationNote: "Replicación: n = 3 réplicas (censos) por combinación (error residual e, no es un factor).",
+          explanation: {
+            solution: "El modelo suma la media global (<i>&mu;</i>), el efecto principal de Protección (<i>P</i><sub>i</sub>), el de Región (<i>R</i><sub>j</sub>), su interacción explícita (<i>P</i> × <i>R</i><sub>ij</sub>) al muestrearse ambos niveles de <i>P</i> en las mismas 3 regiones, y el error residual <i>e</i><sub>k(ij)</sub> estimado por las <i>n</i> = 3 réplicas.",
+            errors: "Una equivocación habitual es escribir <i>R</i>(<i>P</i>), lo cual es incorrecto porque las regiones no son distintas para cada nivel de protección (no están anidadas). Otro error frecuente es omitir la interacción <i>P</i> × <i>R</i><sub>ij</sub>, impidiendo comprobar si el efecto reserva cambia según la región.",
+            tips: "Cuando el enunciado indica <em>'en las mismas regiones/épocas'</em> o <em>'todos los niveles de A en cada nivel de B'</em>, los factores son <strong>ortogonales</strong> y llevan término de interacción con «×».",
+            related: [
+              "<strong>Denominador de F:</strong> Al ser ambos factores fijos, el denominador para <i>P</i>, <i>R</i> y <i>P</i> × <i>R</i> es el <strong><i>CM</i><sub>Residual</sub></strong>.",
+              "<strong>Grados de libertad:</strong> <i>P</i> = 1; <i>R</i> = 2; <i>P</i> × <i>R</i> = 2; Residual = (3 - 1)·2·3 = 12; Total = 17.",
+              "<strong>Post-Hoc:</strong> Si <i>P</i> × <i>R</i> es significativo, se aplica SNK/Tukey solo sobre la interacción y no sobre <i>P</i> y <i>R</i> por separado."
+            ]
+          }
+        },
+        en: {
+          topic: "Fisheries Biology · Marine Reserves",
+          designLabel: "Orthogonal 2 Fixed Factors",
+          question: "White seabream abundance (<i>n</i> = 3 visual censuses) was evaluated comparing Protected and Unprotected zones (<i>P</i>) across 3 Mediterranean Regions (<i>R</i>), sampling both protection levels in the exact same 3 regions:",
+          factors: [
+            { name: "Protection (P)", detail: "Fixed · 2 levels" },
+            { name: "Region (R)", detail: "Fixed · 3 levels · Orthogonal to P" }
+          ],
+          replicationNote: "Replication: n = 3 replicates (censuses) per combination (residual error e, not a factor).",
+          explanation: {
+            solution: "The model adds the overall mean (<i>&mu;</i>), the main effect of Protection (<i>P</i><sub>i</sub>), Region (<i>R</i><sub>j</sub>), their explicit interaction (<i>P</i> × <i>R</i><sub>ij</sub>) since both levels of <i>P</i> are sampled in the same 3 regions, and the residual error <i>e</i><sub>k(ij)</sub> estimated from the <i>n</i> = 3 replicates.",
+            errors: "A common mistake is writing <i>R</i>(<i>P</i>), which is incorrect because regions are not unique to each protection level (not nested). Another frequent error is omitting the <i>P</i> × <i>R</i><sub>ij</sub> interaction, preventing testing whether the reserve effect varies by region.",
+            tips: "Whenever a study states <em>'in the same regions/seasons'</em> or <em>'all levels of A within each level of B'</em>, the factors are <strong>orthogonal</strong> and require an interaction term with «×».",
+            related: [
+              "<strong>F-ratio denominator:</strong> Since both factors are fixed, the denominator for <i>P</i>, <i>R</i>, and <i>P</i> × <i>R</i> is <strong><i>MS</i><sub>Residual</sub></strong>.",
+              "<strong>Degrees of freedom:</strong> <i>P</i> = 1; <i>R</i> = 2; <i>P</i> × <i>R</i> = 2; Residual = (3 - 1)·2·3 = 12; Total = 17.",
+              "<strong>Post-Hoc:</strong> If <i>P</i> × <i>R</i> is significant, run SNK/Tukey only on the interaction rather than on <i>P</i> and <i>R</i> separately."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>P</i><sub>i</sub> + <i>R</i><sub>j</sub> + <i>P</i> × <i>R</i><sub>ij</sub> + <i>e</i><sub>k(ij)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>P</i><sub>i</sub> + <i>R</i>(<i>P</i>)<sub>j(i)</sub> + <i>e</i><sub>k(ij)</sub>",
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>P</i><sub>i</sub> + <i>R</i><sub>j</sub> + <i>e</i><sub>k(ij)</sub>",
+          "<i>X</i><sub>ij</sub> = <i>&mu;</i> + <i>P</i><sub>i</sub> + <i>R</i><sub>j</sub> + <i>e</i><sub>ij</sub>"
+        ]
+      },
+      {
+        id: 2,
+        designCategory: "Anidado",
+        es: {
+          topic: "Ecología Bentónica · Praderas Marinas",
+          designLabel: "Anidado Jerárquico",
+          question: "Para estudiar la biomasa de <i>Posidonia oceanica</i> según el Hábitat (<i>H</i>: somero vs. profundo), se seleccionaron al azar 3 Praderas diferentes dentro del estrato somero y otras 3 Praderas distintas dentro del profundo (<i>P</i>), tomando 5 cuadrantes por pradera:",
+          factors: [
+            { name: "Hábitat (H)", detail: "Fijo · 2 niveles" },
+            { name: "Pradera P(H)", detail: "Aleatorio · 3 niveles · Anidado en H" }
+          ],
+          replicationNote: "Replicación: n = 5 réplicas (cuadrantes) por pradera (error residual e, no es un factor).",
+          explanation: {
+            solution: "Las 3 praderas del estrato somero son geográficamente distintas a las 3 del estrato profundo. Por ello, Pradera va anidada dentro de Hábitat: <i>P</i>(<i>H</i>)<sub>j(i)</sub>, sin término de interacción. Los <i>n</i> = 5 cuadrantes representan el error residual <i>e</i><sub>k(ij)</sub>.",
+            errors: "Poner <i>P</i><sub>j</sub> + <i>H</i> × <i>P</i><sub>ij</sub> es una equivocación frecuente porque la Pradera 1 de somero no corresponde con la Pradera 1 de profundo. Invertir a <i>H</i>(<i>P</i>) significaría erróneamente que los hábitats están dentro de las praderas.",
+            tips: "Expresiones como <strong>'praderas diferentes / sitios distintos dentro de cada...'</strong> indican siempre un factor anidado con paréntesis, el cual es <strong>siempre aleatorio</strong>.",
+            related: [
+              "<strong>Denominador de F:</strong> Para contrastar el Hábitat (<i>H</i>), el denominador de F es <strong><i>CM</i><sub>P(H)</sub></strong> (no el residual).",
+              "<strong>Grados de libertad:</strong> <i>H</i> = 1; <i>P</i>(<i>H</i>) = (3 - 1)·2 = 4; Residual = (5 - 1)·2·3 = 24; Total = 29.",
+              "<strong>Post-Hoc y Pooling:</strong> Nunca se hace test <em>a posteriori</em> en <i>P</i>(<i>H</i>). Si <i>p</i><sub>P(H)</sub> &gt; 0.25, se puede hacer <em>pooling</em>."
+            ]
+          }
+        },
+        en: {
+          topic: "Benthic Ecology · Seagrass Meadows",
+          designLabel: "Hierarchical Nested Design",
+          question: "To study <i>Posidonia oceanica</i> biomass across Habitats (<i>H</i>: shallow vs. deep), 3 different Meadows were randomly selected within the shallow stratum and 3 other distinct Meadows within the deep stratum (<i>P</i>), sampling <i>n</i> = 5 quadrats per meadow:",
+          factors: [
+            { name: "Habitat (H)", detail: "Fixed · 2 levels" },
+            { name: "Meadow P(H)", detail: "Random · 3 levels · Nested in H" }
+          ],
+          replicationNote: "Replication: n = 5 replicates (quadrats) per meadow (residual error e, not a factor).",
+          explanation: {
+            solution: "The 3 shallow meadows are geographically distinct from the 3 deep meadows. Therefore, Meadow is nested within Habitat: <i>P</i>(<i>H</i>)<sub>j(i)</sub>, with no interaction term. The <i>n</i> = 5 quadrats represent the residual error <i>e</i><sub>k(ij)</sub>.",
+            errors: "Writing <i>P</i><sub>j</sub> + <i>H</i> × <i>P</i><sub>ij</sub> is a common misconception because Meadow 1 in shallow water has no link to Meadow 1 in deep water. Reversing it to <i>H</i>(<i>P</i>) would wrongly imply habitats are nested inside meadows.",
+            tips: "Phrases like <strong>'different meadows / distinct sites within each...'</strong> always indicate a nested factor in parentheses, which is <strong>always random</strong>.",
+            related: [
+              "<strong>F-ratio denominator:</strong> To test Habitat (<i>H</i>), the F-denominator is <strong><i>MS</i><sub>P(H)</sub></strong> (not the residual).",
+              "<strong>Degrees of freedom:</strong> <i>H</i> = 1; <i>P</i>(<i>H</i>) = (3 - 1)·2 = 4; Residual = (5 - 1)·2·3 = 24; Total = 29.",
+              "<strong>Post-Hoc & Pooling:</strong> Never run post-hoc tests on <i>P</i>(<i>H</i>). If <i>p</i><sub>P(H)</sub> &gt; 0.25, <em>pooling</em> is valid."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>H</i><sub>i</sub> + <i>P</i>(<i>H</i>)<sub>j(i)</sub> + <i>e</i><sub>k(ij)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>H</i><sub>i</sub> + <i>P</i><sub>j</sub> + <i>H</i> × <i>P</i><sub>ij</sub> + <i>e</i><sub>k(ij)</sub>",
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>H</i><sub>i</sub> + <i>P</i><sub>j</sub> + <i>e</i><sub>k(ij)</sub>",
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>P</i><sub>i</sub> + <i>H</i>(<i>P</i>)<sub>j(i)</sub> + <i>e</i><sub>k(ij)</sub>"
+        ]
+      },
+      {
+        id: 3,
+        designCategory: "Mixto",
+        es: {
+          topic: "Impacto Ambiental · Intermareal Rocoso",
+          designLabel: "Diseño Mixto Parcialmente Anidado",
+          question: "Se midió la talla de lapas en zonas con y sin Impacto de vertidos (<i>I</i>) durante 2 Épocas (<i>E</i>: invierno y verano). Se eligieron al azar 3 Playas distintas (<i>P</i>) para cada combinación de Impacto y Época, midiendo 10 individuos por playa:",
+          factors: [
+            { name: "Impacto (I)", detail: "Fijo · 2 niveles" },
+            { name: "Época (E)", detail: "Fijo · 2 niveles · Ortogonal a I" },
+            { name: "Playa P(I × E)", detail: "Aleatorio · 3 niveles · Anidado en I × E" }
+          ],
+          replicationNote: "Replicación: n = 10 réplicas (lapas medidas) por playa (error residual e, no es un factor).",
+          explanation: {
+            solution: "Impacto (<i>I</i>) y Época (<i>E</i>) son ortogonales entre sí (<i>I</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>I</i> × <i>E</i><sub>ab</sub>). Como se seleccionan 3 playas nuevas y distintas para cada combinación <i>I</i> × <i>E</i> (12 playas en total), Playa queda anidada en la interacción: <i>P</i>(<i>I</i> × <i>E</i>)<sub>c(ab)</sub>.",
+            errors: "Escribir <i>P</i>(<i>I</i>) + <i>E</i> × <i>P</i>(<i>I</i>) es un error común que implicaría muestrear las mismas playas en invierno y verano, contradiciendo que se eligieron playas distintas para cada combinación.",
+            tips: "Si las unidades espaciales aleatorias (Playas, Sitios) son nuevas en cada celda del cruce de factores fijos, van anidadas en la interacción: <strong><i>P</i>(<i>I</i> × <i>E</i>)</strong>.",
+            related: [
+              "<strong>Denominador de F:</strong> El denominador para <i>I</i>, <i>E</i> e <i>I</i> × <i>E</i> es <strong><i>CM</i><sub>P(I × E)</sub></strong>.",
+              "<strong>Grados de libertad:</strong> <i>I</i> = 1; <i>E</i> = 1; <i>I</i> × <i>E</i> = 1; <i>P</i>(<i>I</i> × <i>E</i>) = (3 - 1)·2·2 = 8; Residual = (10 - 1)·12 = 108.",
+              "<strong>Optimización:</strong> Para aumentar la potencia de la interacción fija <i>I</i> × <i>E</i>, conviene aumentar el número de Playas (factor aleatorio), no las lapas por playa."
+            ]
+          }
+        },
+        en: {
+          topic: "Environmental Impact · Rocky Intertidal",
+          designLabel: "Partially Nested Mixed Design",
+          question: "Limpet shell size was measured at Impacted vs. Control sites (<i>I</i>) across 2 Seasons (<i>E</i>: winter and summer). Three distinct Beaches (<i>P</i>) were randomly selected for each combination of Impact and Season, measuring <i>n</i> = 10 individuals per beach:",
+          factors: [
+            { name: "Impact (I)", detail: "Fixed · 2 levels" },
+            { name: "Season (E)", detail: "Fixed · 2 levels · Orthogonal to I" },
+            { name: "Beach P(I × E)", detail: "Random · 3 levels · Nested in I × E" }
+          ],
+          replicationNote: "Replication: n = 10 replicates (measured limpets) per beach (residual error e, not a factor).",
+          explanation: {
+            solution: "Impact (<i>I</i>) and Season (<i>E</i>) are orthogonal to each other (<i>I</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>I</i> × <i>E</i><sub>ab</sub>). Because 3 new, distinct beaches are chosen for every <i>I</i> × <i>E</i> combination (12 beaches total), Beach is nested inside the interaction: <i>P</i>(<i>I</i> × <i>E</i>)<sub>c(ab)</sub>.",
+            errors: "Writing <i>P</i>(<i>I</i>) + <i>E</i> × <i>P</i>(<i>I</i>) is a common mistake that would imply sampling the exact same beaches in both winter and summer, contradicting that distinct beaches were chosen per combination.",
+            tips: "When random spatial units (Beaches, Sites) are newly selected for each cell of crossed fixed factors, they are nested in the interaction: <strong><i>P</i>(<i>I</i> × <i>E</i>)</strong>.",
+            related: [
+              "<strong>F-ratio denominator:</strong> The denominator for <i>I</i>, <i>E</i>, and <i>I</i> × <i>E</i> is <strong><i>MS</i><sub>P(I × E)</sub></strong>.",
+              "<strong>Degrees of freedom:</strong> <i>I</i> = 1; <i>E</i> = 1; <i>I</i> × <i>E</i> = 1; <i>P</i>(<i>I</i> × <i>E</i>) = (3 - 1)·2·2 = 8; Residual = (10 - 1)·12 = 108.",
+              "<strong>Optimization:</strong> To boost power for the fixed interaction <i>I</i> × <i>E</i>, increase the number of Beaches (random factor), not limpets per beach."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>I</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>I</i> × <i>E</i><sub>ab</sub> + <i>P</i>(<i>I</i> × <i>E</i>)<sub>c(ab)</sub> + <i>e</i><sub>n(abc)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>I</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>I</i> × <i>E</i><sub>ab</sub> + <i>P</i>(<i>I</i>)<sub>c(a)</sub> + <i>E</i> × <i>P</i>(<i>I</i>)<sub>bc(a)</sub> + <i>e</i><sub>n(abc)</sub>",
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>I</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>P</i><sub>c</sub> + <i>I</i> × <i>E</i> × <i>P</i><sub>abc</sub> + <i>e</i><sub>n(abc)</sub>",
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>I</i><sub>a</sub> + <i>E</i>(<i>I</i>)<sub>b(a)</sub> + <i>P</i>(<i>E</i>)<sub>c(b)</sub> + <i>e</i><sub>n(abc)</sub>"
+        ]
+      },
+      {
+        id: 4,
+        designCategory: "Mixto",
+        es: {
+          topic: "Oceanografía Biológica · Fitoplancton",
+          designLabel: "Diseño Mixto Parcialmente Anidado",
+          question: "Se analizó la clorofila-a en 3 Bahías (<i>B</i>). Dentro de cada bahía se establecieron 4 Estaciones distintas (<i>E</i>), y en cada una de esas estaciones se tomaron muestras tanto en pleamar como en bajamar (Marea, <i>M</i>), con 3 botellas por muestreo:",
+          factors: [
+            { name: "Bahía (B)", detail: "Fijo · 3 niveles" },
+            { name: "Marea (M)", detail: "Fijo · 2 niveles · Ortogonal a B y E" },
+            { name: "Estación E(B)", detail: "Aleatorio · 4 niveles · Anidado en B" }
+          ],
+          replicationNote: "Replicación: n = 3 réplicas (botellas) por estación y marea (error residual e, no es un factor).",
+          explanation: {
+            solution: "Estación es distinta en cada Bahía (<i>E</i>(<i>B</i>)<sub>c(a)</sub>), pero en <em>todas</em> esas estaciones se mide pleamar y bajamar (<i>M</i><sub>b</sub>). Como Estación no está anidada en Marea, es ortogonal a ella y surge la interacción cruzada <i>M</i> × <i>E</i>(<i>B</i>)<sub>bc(a)</sub>.",
+            errors: "Poner <i>E</i>(<i>B</i> × <i>M</i>) es una equivocación porque significaría usar estaciones diferentes en pleamar y en bajamar. Olvidar <i>M</i> × <i>E</i>(<i>B</i>) omite la interacción entre el factor ortogonal Marea y las estaciones de cada bahía.",
+            tips: "Regla clave: <strong>'Si un factor no está anidado en otro, entonces es ORTOGONAL a él'</strong> y debes incluir su interacción con «×» en el modelo.",
+            related: [
+              "<strong>Denominadores de F:</strong> <i>B</i> se contrasta frente a <i>CM</i><sub>E(B)</sub>; mientras que <i>M</i> y la interacción fija <i>B</i> × <i>M</i> se contrastan frente a <strong><i>CM</i><sub>M × E(B)</sub></strong>.",
+              "<strong>Grados de libertad:</strong> <i>B</i> = 2; <i>M</i> = 1; <i>B</i> × <i>M</i> = 2; <i>E</i>(<i>B</i>) = (4 - 1)·3 = 9; <i>M</i> × <i>E</i>(<i>B</i>) = (2 - 1)(4 - 1)·3 = 9; Residual = 48."
+            ]
+          }
+        },
+        en: {
+          topic: "Biological Oceanography · Phytoplankton",
+          designLabel: "Partially Nested Mixed Design",
+          question: "Chlorophyll-a was analyzed across 3 Bays (<i>B</i>). Within each bay, 4 distinct Stations (<i>E</i>) were established, and at every single station water samples were collected during both high and low tide (Tide, <i>M</i>), with <i>n</i> = 3 bottles per sampling:",
+          factors: [
+            { name: "Bay (B)", detail: "Fixed · 3 levels" },
+            { name: "Tide (M)", detail: "Fixed · 2 levels · Orthogonal to B & E" },
+            { name: "Station E(B)", detail: "Random · 4 levels · Nested in B" }
+          ],
+          replicationNote: "Replication: n = 3 replicates (bottles) per station & tide (residual error e, not a factor).",
+          explanation: {
+            solution: "Stations are unique to each Bay (<i>E</i>(<i>B</i>)<sub>c(a)</sub>), yet high and low tide (<i>M</i><sub>b</sub>) are sampled at <em>all</em> of those stations. Since Station is not nested within Tide, it is orthogonal to Tide, generating the crossed interaction <i>M</i> × <i>E</i>(<i>B</i>)<sub>bc(a)</sub>.",
+            errors: "Writing <i>E</i>(<i>B</i> × <i>M</i>) is incorrect because that would mean sampling different stations at high vs. low tide. Omitting <i>M</i> × <i>E</i>(<i>B</i>) leaves out the interaction between the orthogonal factor Tide and each bay's stations.",
+            tips: "Key rule: <strong>'If a factor is not nested within another factor, then it is ORTHOGONAL to it'</strong> and its interaction with «×» must appear in the model.",
+            related: [
+              "<strong>F-ratio denominators:</strong> <i>B</i> is tested against <i>MS</i><sub>E(B)</sub>; whereas <i>M</i> and the fixed interaction <i>B</i> × <i>M</i> are tested against <strong><i>MS</i><sub>M × E(B)</sub></strong>.",
+              "<strong>Degrees of freedom:</strong> <i>B</i> = 2; <i>M</i> = 1; <i>B</i> × <i>M</i> = 2; <i>E</i>(<i>B</i>) = (4 - 1)·3 = 9; <i>M</i> × <i>E</i>(<i>B</i>) = (2 - 1)(4 - 1)·3 = 9; Residual = 48."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>B</i><sub>a</sub> + <i>M</i><sub>b</sub> + <i>B</i> × <i>M</i><sub>ab</sub> + <i>E</i>(<i>B</i>)<sub>c(a)</sub> + <i>M</i> × <i>E</i>(<i>B</i>)<sub>bc(a)</sub> + <i>e</i><sub>n(abc)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>B</i><sub>a</sub> + <i>M</i><sub>b</sub> + <i>B</i> × <i>M</i><sub>ab</sub> + <i>E</i>(<i>B</i> × <i>M</i>)<sub>c(ab)</sub> + <i>e</i><sub>n(abc)</sub>",
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>B</i><sub>a</sub> + <i>M</i><sub>b</sub> + <i>E</i><sub>c</sub> + <i>B</i> × <i>M</i> × <i>E</i><sub>abc</sub> + <i>e</i><sub>n(abc)</sub>",
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>B</i><sub>a</sub> + <i>E</i>(<i>B</i>)<sub>b(a)</sub> + <i>M</i>(<i>E</i>)<sub>c(b)</sub> + <i>e</i><sub>n(abc)</sub>"
+        ]
+      },
+      {
+        id: 5,
+        designCategory: "Ortogonal",
+        es: {
+          topic: "Zoología Marina · Comunidades Esciafílicas",
+          designLabel: "Ortogonal 3 Factores Cruzados",
+          question: "En un estudio sobre cobertura de gorgonias se cruzaron todas las combinaciones posibles de Orientación (<i>O</i>: norte/sur), Profundidad (<i>P</i>: 10m/30m) y Temperatura (<i>T</i>: cálida/fría), tomando 4 fotografías por combinación:",
+          factors: [
+            { name: "Orientación (O)", detail: "Fijo · 2 niveles · Ortogonal" },
+            { name: "Profundidad (P)", detail: "Fijo · 2 niveles · Ortogonal" },
+            { name: "Temperatura (T)", detail: "Fijo · 2 niveles · Ortogonal" }
+          ],
+          replicationNote: "Replicación: n = 4 réplicas (fotografías) por combinación (error residual e, no es un factor).",
+          explanation: {
+            solution: "En un diseño factorial completo 2×2×2 donde todos los factores se cruzan ortogonalmente, el modelo incluye los 3 efectos principales (<i>O</i>, <i>P</i>, <i>T</i>), las 3 interacciones dobles (<i>O</i> × <i>P</i>, <i>O</i> × <i>T</i>, <i>P</i> × <i>T</i>), la interacción triple (<i>O</i> × <i>P</i> × <i>T</i>) y el error residual (<i>n</i> = 4).",
+            errors: "Un error frecuente es omitir alguna de las interacciones dobles o incluir solo la triple, dejando incompleta la partición de la variabilidad total del experimento.",
+            tips: "Con 3 factores ortogonales siempre aparecen <strong>7 términos de factores/interacciones</strong> antes del error residual: 3 principales + 3 dobles + 1 triple.",
+            related: [
+              "<strong>Denominador de F:</strong> Al ser los 3 factores fijos, todas las fuentes se dividen por el <strong><i>CM</i><sub>Residual</sub></strong> (24 g.l.).",
+              "<strong>Transformación recomendada:</strong> Al medir <em>cobertura</em> (porcentaje), si hay heterocedasticidad se transforma mediante <strong>arcsen(√<i>X</i>)</strong>."
+            ]
+          }
+        },
+        en: {
+          topic: "Marine Zoology · Sciaphilic Communities",
+          designLabel: "Orthogonal 3 Crossed Factors",
+          question: "In a study on gorgonian percent cover, all possible combinations of Orientation (<i>O</i>: north/south), Depth (<i>P</i>: 10m/30m), and Temperature (<i>T</i>: warm/cold) were fully crossed, taking <i>n</i> = 4 photo-quadrats per combination:",
+          factors: [
+            { name: "Orientation (O)", detail: "Fixed · 2 levels · Orthogonal" },
+            { name: "Depth (P)", detail: "Fixed · 2 levels · Orthogonal" },
+            { name: "Temperature (T)", detail: "Fixed · 2 levels · Orthogonal" }
+          ],
+          replicationNote: "Replication: n = 4 replicates (photographs) per combination (residual error e, not a factor).",
+          explanation: {
+            solution: "In a full 2×2×2 factorial design where all factors are orthogonally crossed, the model includes all 3 main effects (<i>O</i>, <i>P</i>, <i>T</i>), all 3 two-way interactions (<i>O</i> × <i>P</i>, <i>O</i> × <i>T</i>, <i>P</i> × <i>T</i>), the three-way interaction (<i>O</i> × <i>P</i> × <i>T</i>), and residual error (<i>n</i> = 4).",
+            errors: "A frequent mistake is omitting one of the two-way interactions or keeping only the three-way interaction, leaving the partitioning of total variance incomplete.",
+            tips: "With 3 orthogonal factors, there are always <strong>7 factor/interaction terms</strong> before residual error: 3 main + 3 two-way + 1 three-way.",
+            related: [
+              "<strong>F-ratio denominator:</strong> Since all 3 factors are fixed, every term is divided by <strong><i>MS</i><sub>Residual</sub></strong> (24 df).",
+              "<strong>Recommended transformation:</strong> Since <em>percent cover</em> is measured, heteroscedasticity is addressed via <strong>arcsin(√<i>X</i>)</strong>."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>ijkn</sub> = <i>&mu;</i> + <i>O</i><sub>i</sub> + <i>P</i><sub>j</sub> + <i>T</i><sub>k</sub> + <i>O</i> × <i>P</i><sub>ij</sub> + <i>O</i> × <i>T</i><sub>ik</sub> + <i>P</i> × <i>T</i><sub>jk</sub> + <i>O</i> × <i>P</i> × <i>T</i><sub>ijk</sub> + <i>e</i><sub>n(ijk)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>ijkn</sub> = <i>&mu;</i> + <i>O</i><sub>i</sub> + <i>P</i><sub>j</sub> + <i>T</i><sub>k</sub> + <i>O</i> × <i>P</i> × <i>T</i><sub>ijk</sub> + <i>e</i><sub>n(ijk)</sub>",
+          "<i>X</i><sub>ijkn</sub> = <i>&mu;</i> + <i>O</i><sub>i</sub> + <i>P</i>(<i>O</i>)<sub>j(i)</sub> + <i>T</i>(<i>P</i>)<sub>k(j)</sub> + <i>e</i><sub>n(ijk)</sub>",
+          "<i>X</i><sub>ijkn</sub> = <i>&mu;</i> + <i>O</i><sub>i</sub> + <i>P</i><sub>j</sub> + <i>T</i><sub>k</sub> + <i>O</i> × <i>P</i><sub>ij</sub> + <i>P</i> × <i>T</i><sub>jk</sub> + <i>e</i><sub>n(ijk)</sub>"
+        ]
+      },
+      {
+        id: 6,
+        designCategory: "Anidado",
+        es: {
+          topic: "Planctonología · Muestreo Jerárquico",
+          designLabel: "Anidado Jerárquico (3 Niveles)",
+          question: "Para estimar la densidad de copépodos entre Zona nerítica y oceánica (<i>Z</i>), se trazaron al azar 3 Transectos distintos en cada zona (<i>T</i>), y en cada transecto se realizaron 2 Lances verticales independientes (<i>L</i>) con 3 submuestras cada uno:",
+          factors: [
+            { name: "Zona (Z)", detail: "Fijo · 2 niveles" },
+            { name: "Transecto T(Z)", detail: "Aleatorio · 3 niveles · Anidado en Z" },
+            { name: "Lance L(T(Z))", detail: "Aleatorio · 2 niveles · Anidado en T(Z)" }
+          ],
+          replicationNote: "Replicación: n = 3 réplicas (submuestras) por lance (error residual e, no es un factor).",
+          explanation: {
+            solution: "Es una jerarquía espacial estricta: los transectos son distintos en cada zona (<i>T</i>(<i>Z</i>)) y los lances son distintos dentro de cada transecto concreto (<i>L</i>(<i>T</i>(<i>Z</i>))). No existe ningún cruce ortogonal, por lo que no hay interacciones.",
+            errors: "Una equivocación habitual es escribir <i>L</i>(<i>Z</i>), lo que implicaría que los lances se repiten a través de los distintos transectos de una misma zona, o añadir interacciones cruzadas inexistentes.",
+            tips: "Los diseños jerárquicos multinivel descomponen la varianza a diferentes escalas espaciales para evitar la <strong>pseudorreplicación</strong>.",
+            related: [
+              "<strong>Cascada de denominadores de F:</strong> <i>Z</i> se divide por <i>CM</i><sub>T(Z)</sub>; <i>T</i>(<i>Z</i>) se divide por <i>CM</i><sub>L(T(Z))</sub>; y <i>L</i>(<i>T</i>(<i>Z</i>)) se divide por <i>CM</i><sub>Residual</sub>.",
+              "<strong>Post-Hoc:</strong> Ningún factor lleva test <em>a posteriori</em> (<i>Z</i> solo tiene 2 niveles y <i>T</i> y <i>L</i> son aleatorios anidados)."
+            ]
+          }
+        },
+        en: {
+          topic: "Plankton Ecology · Hierarchical Sampling",
+          designLabel: "3-Level Hierarchical Nested Design",
+          question: "To estimate copepod density between Neritic and Oceanic Zones (<i>Z</i>), 3 distinct Transects were randomly placed within each zone (<i>T</i>), and within each transect 2 independent vertical Hauls (<i>L</i>) were conducted with <i>n</i> = 3 subsamples each:",
+          factors: [
+            { name: "Zone (Z)", detail: "Fixed · 2 levels" },
+            { name: "Transect T(Z)", detail: "Random · 3 levels · Nested in Z" },
+            { name: "Haul L(T(Z))", detail: "Random · 2 levels · Nested in T(Z)" }
+          ],
+          replicationNote: "Replication: n = 3 replicates (subsamples) per haul (residual error e, not a factor).",
+          explanation: {
+            solution: "This is a strict spatial hierarchy: transects are unique to each zone (<i>T</i>(<i>Z</i>)) and hauls are unique within each specific transect (<i>L</i>(<i>T</i>(<i>Z</i>))). There is no orthogonal crossing, hence no interaction terms.",
+            errors: "A common error is writing <i>L</i>(<i>Z</i>), which would imply hauls are repeated across different transects within a zone, or adding non-existent crossed interactions.",
+            tips: "Multilevel hierarchical designs partition variance across nested spatial scales to prevent <strong>pseudoreplication</strong>.",
+            related: [
+              "<strong>Cascade of F-denominators:</strong> <i>Z</i> is divided by <i>MS</i><sub>T(Z)</sub>; <i>T</i>(<i>Z</i>) by <i>MS</i><sub>L(T(Z))</sub>; and <i>L</i>(<i>T</i>(<i>Z</i>)) by <i>MS</i><sub>Residual</sub>.",
+              "<strong>Post-Hoc:</strong> No factor takes a post-hoc test (<i>Z</i> has only 2 levels, and both <i>T</i> and <i>L</i> are nested random factors)."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>ijkn</sub> = <i>&mu;</i> + <i>Z</i><sub>i</sub> + <i>T</i>(<i>Z</i>)<sub>j(i)</sub> + <i>L</i>(<i>T</i>(<i>Z</i>))<sub>k(j(i))</sub> + <i>e</i><sub>n(ijk)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>ijkn</sub> = <i>&mu;</i> + <i>Z</i><sub>i</sub> + <i>T</i><sub>j</sub> + <i>L</i><sub>k</sub> + <i>Z</i> × <i>T</i> × <i>L</i><sub>ijk</sub> + <i>e</i><sub>n(ijk)</sub>",
+          "<i>X</i><sub>ijkn</sub> = <i>&mu;</i> + <i>Z</i><sub>i</sub> + <i>T</i>(<i>Z</i>)<sub>j(i)</sub> + <i>L</i><sub>k</sub> + <i>Z</i> × <i>L</i><sub>ik</sub> + <i>e</i><sub>n(ijk)</sub>",
+          "<i>X</i><sub>ijkn</sub> = <i>&mu;</i> + <i>Z</i><sub>i</sub> + <i>T</i>(<i>Z</i>)<sub>j(i)</sub> + <i>L</i>(<i>Z</i>)<sub>k(i)</sub> + <i>e</i><sub>n(ijk)</sub>"
+        ]
+      },
+      {
+        id: 7,
+        designCategory: "Anidado",
+        es: {
+          topic: "Ecofisiología · Acuicultura Experimental",
+          designLabel: "Anidado Jerárquico (Control de Pseudorreplicación)",
+          question: "En un experimento de laboratorio sobre tasa de filtración de mejillones sometidos a 3 Salinidades (<i>S</i>: 30, 35 y 40 psu), se asignaron 4 Acuarios independientes distintos a cada salinidad (<i>A</i>), midiendo 5 mejillones por acuario:",
+          factors: [
+            { name: "Salinidad (S)", detail: "Fijo · 3 niveles" },
+            { name: "Acuario A(S)", detail: "Aleatorio · 4 niveles · Anidado en S" }
+          ],
+          replicationNote: "Replicación: n = 5 réplicas (mejillones medidos) por acuario (error residual e, no es un factor).",
+          explanation: {
+            solution: "Cada uno de los 12 acuarios recibe una única salinidad, por lo que Acuario es un factor aleatorio anidado en Salinidad: <i>A</i>(<i>S</i>)<sub>j(i)</sub>. Los <i>n</i> = 5 mejillones de cada tanque comparten el mismo ambiente y constituyen las submuestras del error residual <i>e</i><sub>k(ij)</sub>.",
+            errors: "Omitir Acuario o tratarlo como ortogonal (<i>A</i><sub>j</sub> + <i>S</i> × <i>A</i><sub>ij</sub>) provoca el error clásico de <strong>pseudorreplicación de Hurlbert (1984)</strong>, inflando el error Tipo I al tratar los mejillones como unidades independientes del tratamiento.",
+            tips: "En experimentos con tanques, acuarios o jaulas, la unidad experimental replicada es el <strong>acuario</strong> (factor aleatorio anidado), no los organismos individuales.",
+            related: [
+              "<strong>Denominador de F:</strong> Salinidad (<i>S</i>) debe contrastarse frente a <strong><i>CM</i><sub>A(S)</sub></strong> (9 g.l.), nunca frente a los mejillones (<i>CM</i><sub>Residual</sub>, 48 g.l.).",
+              "<strong>Post-Hoc:</strong> Como <i>S</i> es fijo y tiene 3 niveles (&gt;2), si <i>p</i> &lt; 0.05 se realiza SNK/Tukey usando <i>CM</i><sub>A(S)</sub> como error."
+            ]
+          }
+        },
+        en: {
+          topic: "Ecophysiology · Experimental Aquaculture",
+          designLabel: "Hierarchical Nested (Pseudoreplication Control)",
+          question: "In a laboratory experiment on mussel filtration rate under 3 Salinities (<i>S</i>: 30, 35, and 40 psu), 4 independent distinct Aquaria were assigned to each salinity (<i>A</i>), measuring <i>n</i> = 5 mussels per aquarium:",
+          factors: [
+            { name: "Salinity (S)", detail: "Fixed · 3 levels" },
+            { name: "Aquarium A(S)", detail: "Random · 4 levels · Nested in S" }
+          ],
+          replicationNote: "Replication: n = 5 replicates (measured mussels) per aquarium (residual error e, not a factor).",
+          explanation: {
+            solution: "Each of the 12 aquaria receives a single salinity treatment, making Aquarium a random factor nested within Salinity: <i>A</i>(<i>S</i>)<sub>j(i)</sub>. The <i>n</i> = 5 mussels inside each tank share the same water and serve as sub-replicates estimating residual error <i>e</i><sub>k(ij)</sub>.",
+            errors: "Omitting Aquarium or treating it as orthogonal (<i>A</i><sub>j</sub> + <i>S</i> × <i>A</i><sub>ij</sub>) commits the classic <strong>Hurlbert (1984) pseudoreplication</strong> error, inflating Type I error by treating mussels as independent treatment replicates.",
+            tips: "In tank, aquarium, or cage experiments, the replicated experimental unit is the <strong>aquarium</strong> (nested random factor), never the individual organisms.",
+            related: [
+              "<strong>F-ratio denominator:</strong> Salinity (<i>S</i>) must be tested against <strong><i>MS</i><sub>A(S)</sub></strong> (9 df), never against the mussels (<i>MS</i><sub>Residual</sub>, 48 df).",
+              "<strong>Post-Hoc:</strong> Since <i>S</i> is fixed with 3 levels (&gt;2), if <i>p</i> &lt; 0.05 run SNK/Tukey using <i>MS</i><sub>A(S)</sub> as the error term."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>S</i><sub>i</sub> + <i>A</i>(<i>S</i>)<sub>j(i)</sub> + <i>e</i><sub>k(ij)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>S</i><sub>i</sub> + <i>A</i><sub>j</sub> + <i>S</i> × <i>A</i><sub>ij</sub> + <i>e</i><sub>k(ij)</sub>",
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>S</i><sub>i</sub> + <i>A</i><sub>j</sub> + <i>e</i><sub>k(ij)</sub>",
+          "<i>X</i><sub>ij</sub> = <i>&mu;</i> + <i>S</i><sub>i</sub> + <i>A</i>(<i>S</i>)<sub>j(i)</sub> + <i>e</i><sub>ij</sub>"
+        ]
+      },
+      {
+        id: 8,
+        designCategory: "Ortogonal",
+        es: {
+          topic: "Ecología de Fondos Blandos · Variabilidad Temporal",
+          designLabel: "Ortogonal Mixto (1 Fijo × 1 Aleatorio)",
+          question: "Se comparó la riqueza de poliquetos en fondos de fango frente a arena (Sedimento, <i>S</i>), recolectando 4 muestras por sedimento en los mismos 3 Años elegidos al azar (<i>A</i>) para ambos tipos de fondo:",
+          factors: [
+            { name: "Sedimento (S)", detail: "Fijo · 2 niveles" },
+            { name: "Año (A)", detail: "Aleatorio · 3 niveles · Ortogonal a S" }
+          ],
+          replicationNote: "Replicación: n = 4 réplicas (muestras de draga) por combinación (error residual e, no es un factor).",
+          explanation: {
+            solution: "Aunque Año (<i>A</i>) es un factor aleatorio, se muestrearon <em>los mismos 3 años</em> tanto en fango como en arena. Por tanto, <i>S</i> y <i>A</i> son ortogonales y el modelo lleva su interacción <i>S</i> × <i>A</i><sub>ij</sub>, más el error residual de las <i>n</i> = 4 réplicas.",
+            errors: "Una equivocación muy extendida es confundir 'factor aleatorio' con 'factor anidado'. Un factor aleatorio puede ser perfectamente ortogonal si sus niveles coinciden en todos los tratamientos.",
+            tips: "La ecuación del modelo lineal (ortogonal vs. anidado) depende de <strong>cómo se cruzan los niveles</strong>, no de si el factor es fijo o aleatorio. Esto último define los <em>denominadores de F</em>.",
+            related: [
+              "<strong>¡Atención al denominador de F!</strong> Al ser <i>S</i> fijo y <i>A</i> aleatorio, el estimador de CM de <i>S</i> incluye <i>n&sigma;</i><sup>2</sup><sub>S×A</sub>. Por tanto, el denominador de F para <i>S</i> es <strong><i>CM</i><sub>S × A</sub></strong>, mientras que para <i>A</i> y <i>S</i> × <i>A</i> es <i>CM</i><sub>Residual</sub>.",
+              "<strong>Post-Hoc:</strong> Nunca se hace test <em>a posteriori</em> sobre Año (<i>A</i>) porque es un factor aleatorio."
+            ]
+          }
+        },
+        en: {
+          topic: "Soft-Bottom Ecology · Temporal Variability",
+          designLabel: "Orthogonal Mixed (1 Fixed × 1 Random)",
+          question: "Polychaete species richness was compared between mud and sand bottoms (Sediment, <i>S</i>), collecting <i>n</i> = 4 grab samples per sediment type during the exact same 3 randomly chosen Years (<i>A</i>) for both substrates:",
+          factors: [
+            { name: "Sediment (S)", detail: "Fixed · 2 levels" },
+            { name: "Year (A)", detail: "Random · 3 levels · Orthogonal to S" }
+          ],
+          replicationNote: "Replication: n = 4 replicates (grab samples) per combination (residual error e, not a factor).",
+          explanation: {
+            solution: "Although Year (<i>A</i>) is a random factor, the <em>exact same 3 years</em> were sampled in both mud and sand. Thus, <i>S</i> and <i>A</i> are orthogonal and the model includes their interaction <i>S</i> × <i>A</i><sub>ij</sub>, plus residual error from the <i>n</i> = 4 replicates.",
+            errors: "A widespread misconception is equating 'random factor' with 'nested factor'. A random factor can be fully orthogonal whenever its levels are shared across all treatments.",
+            tips: "The linear model equation (orthogonal vs. nested) depends on <strong>how levels are crossed</strong>, not on whether factors are fixed or random (which determines the <em>F-denominators</em>).",
+            related: [
+              "<strong>Watch the F-denominator!</strong> Since <i>S</i> is fixed and <i>A</i> is random, the MS estimate for <i>S</i> includes <i>n&sigma;</i><sup>2</sup><sub>S×A</sub>. Thus, the F-denominator for <i>S</i> is <strong><i>MS</i><sub>S × A</sub></strong>, while for <i>A</i> and <i>S</i> × <i>A</i> it is <i>MS</i><sub>Residual</sub>.",
+              "<strong>Post-Hoc:</strong> Never perform post-hoc tests on Year (<i>A</i>) because it is a random factor."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>S</i><sub>i</sub> + <i>A</i><sub>j</sub> + <i>S</i> × <i>A</i><sub>ij</sub> + <i>e</i><sub>k(ij)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>S</i><sub>i</sub> + <i>A</i>(<i>S</i>)<sub>j(i)</sub> + <i>e</i><sub>k(ij)</sub>",
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>S</i><sub>i</sub> + <i>A</i><sub>j</sub> + <i>e</i><sub>k(ij)</sub>",
+          "<i>X</i><sub>ijk</sub> = <i>&mu;</i> + <i>A</i><sub>i</sub> + <i>S</i>(<i>A</i>)<sub>j(i)</sub> + <i>e</i><sub>k(ij)</sub>"
+        ]
+      },
+      {
+        id: 9,
+        designCategory: "Mixto",
+        es: {
+          topic: "Ecología Litoral · Interacción Sustrato × Localidad",
+          designLabel: "Diseño Mixto Parcialmente Anidado",
+          question: "Para evaluar la abundancia de erizos en 2 Islas (<i>I</i>), se seleccionaron al azar 3 Calas distintas en cada isla (<i>C</i>), y dentro de cada cala se muestrearon tanto parches de roca como de blanquizal (Sustrato, <i>S</i>), con 4 transectos por sustrato:",
+          factors: [
+            { name: "Isla (I)", detail: "Fijo · 2 niveles" },
+            { name: "Sustrato (S)", detail: "Fijo · 2 niveles · Ortogonal a I y C" },
+            { name: "Cala C(I)", detail: "Aleatorio · 3 niveles · Anidado en I" }
+          ],
+          replicationNote: "Replicación: n = 4 réplicas (transectos) por sustrato y cala (error residual e, no es un factor).",
+          explanation: {
+            solution: "Las calas son propias de cada isla (<i>C</i>(<i>I</i>)<sub>c(a)</sub>), pero dentro de <em>cada cala</em> se muestrean los dos tipos de sustrato (<i>S</i><sub>b</sub>). Así, Sustrato es ortogonal tanto a Isla (<i>I</i> × <i>S</i><sub>ab</sub>) como a Cala anidada en Isla (<i>S</i> × <i>C</i>(<i>I</i>)<sub>bc(a)</sub>).",
+            errors: "Poner <i>C</i>(<i>I</i> × <i>S</i>) es una equivocación porque implicaría que unas calas solo tienen roca y otras calas distintas solo tienen blanquizal.",
+            tips: "Compara este caso (Cala anidada solo en Isla, ortogonal a Sustrato) con el Caso 3 (Playa anidada en la interacción <i>I</i> × <i>E</i>). Fíjate siempre en si el segundo factor se repite dentro de cada sitio.",
+            related: [
+              "<strong>Denominadores de F:</strong> <i>I</i> se contrasta frente a <i>CM</i><sub>C(I)</sub>; mientras que <i>S</i> y la interacción fija <i>I</i> × <i>S</i> se contrastan frente a <strong><i>CM</i><sub>S × C(I)</sub></strong>.",
+              "<strong>Transformación:</strong> Al ser conteos de erizos (distribución de Poisson), si hay heterocedasticidad se aplica <strong>√(<i>X</i> + 1)</strong>."
+            ]
+          }
+        },
+        en: {
+          topic: "Coastal Ecology · Substrate × Locality Interaction",
+          designLabel: "Partially Nested Mixed Design",
+          question: "To assess sea urchin abundance across 2 Islands (<i>I</i>), 3 distinct Coves were randomly selected on each island (<i>C</i>), and within every cove both rocky reef and urchin barrens (Substrate, <i>S</i>) were sampled, with <i>n</i> = 4 transects per substrate:",
+          factors: [
+            { name: "Island (I)", detail: "Fixed · 2 levels" },
+            { name: "Substrate (S)", detail: "Fixed · 2 levels · Orthogonal to I & C" },
+            { name: "Cove C(I)", detail: "Random · 3 levels · Nested in I" }
+          ],
+          replicationNote: "Replication: n = 4 replicates (transects) per substrate & cove (residual error e, not a factor).",
+          explanation: {
+            solution: "Coves are unique to each island (<i>C</i>(<i>I</i>)<sub>c(a)</sub>), but within <em>each cove</em> both substrate types are sampled (<i>S</i><sub>b</sub>). Thus, Substrate is orthogonal to both Island (<i>I</i> × <i>S</i><sub>ab</sub>) and Cove nested in Island (<i>S</i> × <i>C</i>(<i>I</i>)<sub>bc(a)</sub>).",
+            errors: "Writing <i>C</i>(<i>I</i> × <i>S</i>) is a mistake because it would mean some coves only have rocky reef while other separate coves only have barrens.",
+            tips: "Contrast this case (Cove nested only in Island, orthogonal to Substrate) with Card 3 (Beach nested in <i>I</i> × <i>E</i>). Always check whether the second fixed factor is repeated inside each site.",
+            related: [
+              "<strong>F-ratio denominators:</strong> <i>I</i> is tested against <i>MS</i><sub>C(I)</sub>; whereas <i>S</i> and the fixed interaction <i>I</i> × <i>S</i> are tested against <strong><i>MS</i><sub>S × C(I)</sub></strong>.",
+              "<strong>Transformation:</strong> Since sea urchin counts follow a Poisson distribution, heteroscedasticity is corrected with <strong>√(<i>X</i> + 1)</strong>."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>I</i><sub>a</sub> + <i>S</i><sub>b</sub> + <i>I</i> × <i>S</i><sub>ab</sub> + <i>C</i>(<i>I</i>)<sub>c(a)</sub> + <i>S</i> × <i>C</i>(<i>I</i>)<sub>bc(a)</sub> + <i>e</i><sub>n(abc)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>I</i><sub>a</sub> + <i>S</i><sub>b</sub> + <i>I</i> × <i>S</i><sub>ab</sub> + <i>C</i>(<i>I</i> × <i>S</i>)<sub>c(ab)</sub> + <i>e</i><sub>n(abc)</sub>",
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>I</i><sub>a</sub> + <i>C</i>(<i>I</i>)<sub>b(a)</sub> + <i>S</i>(<i>C</i>)<sub>c(b)</sub> + <i>e</i><sub>n(abc)</sub>",
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>I</i><sub>a</sub> + <i>S</i><sub>b</sub> + <i>C</i><sub>c</sub> + <i>I</i> × <i>S</i> × <i>C</i><sub>abc</sub> + <i>e</i><sub>n(abc)</sub>"
+        ]
+      },
+      {
+        id: 10,
+        designCategory: "Mixto",
+        es: {
+          topic: "Oceanografía Física · Masas de Agua",
+          designLabel: "Diseño Mixto Parcialmente Anidado",
+          question: "Se registró la salinidad superficial en 3 Latitudes (<i>L</i>) durante 2 Estaciones del año (<i>E</i>). En cada combinación de Latitud y Estación se fijaron al azar 3 Puntos de muestreo distintos en mar abierto (<i>P</i>), tomando 3 botellas por punto:",
+          factors: [
+            { name: "Latitud (L)", detail: "Fijo · 3 niveles" },
+            { name: "Estación (E)", detail: "Fijo · 2 niveles · Ortogonal a L" },
+            { name: "Punto P(L × E)", detail: "Aleatorio · 3 niveles · Anidado en L × E" }
+          ],
+          replicationNote: "Replicación: n = 3 réplicas (botellas) por punto de muestreo (error residual e, no es un factor).",
+          explanation: {
+            solution: "Latitud (<i>L</i>) y Estación (<i>E</i>) son ortogonales (<i>L</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>L</i> × <i>E</i><sub>ab</sub>). Como los 3 puntos de muestreo son nuevos y distintos para cada combinación de Latitud y Estación (18 puntos en total), Punto va anidado en la interacción: <i>P</i>(<i>L</i> × <i>E</i>)<sub>c(ab)</sub>.",
+            errors: "Escribir <i>P</i>(<i>L</i>) + <i>E</i> × <i>P</i>(<i>L</i>) es un error frecuente que asumiría que se visitaron las mismas boyas fijas en ambas estaciones del año, lo cual no ocurre aquí.",
+            tips: "Las <i>n</i> = 3 botellas tomadas en cada punto estiman el error residual <i>e</i><sub>n(abc)</sub>; recuerda que las réplicas nunca son un factor en el modelo.",
+            related: [
+              "<strong>Denominador de F:</strong> <i>L</i>, <i>E</i> y <i>L</i> × <i>E</i> tienen todos como denominador a <strong><i>CM</i><sub>P(L × E)</sub></strong>.",
+              "<strong>Grados de libertad:</strong> <i>L</i> = 2; <i>E</i> = 1; <i>L</i> × <i>E</i> = 2; <i>P</i>(<i>L</i> × <i>E</i>) = (3 - 1)·3·2 = 12; Residual = (3 - 1)·3·2·3 = 36; Total = 53."
+            ]
+          }
+        },
+        en: {
+          topic: "Physical Oceanography · Water Masses",
+          designLabel: "Partially Nested Mixed Design",
+          question: "Sea surface salinity was recorded across 3 Latitudes (<i>L</i>) during 2 Seasons of the year (<i>E</i>). For each combination of Latitude and Season, 3 distinct open-ocean Sampling Points (<i>P</i>) were randomly selected, taking <i>n</i> = 3 bottles per point:",
+          factors: [
+            { name: "Latitude (L)", detail: "Fixed · 3 levels" },
+            { name: "Season (E)", detail: "Fixed · 2 levels · Orthogonal to L" },
+            { name: "Point P(L × E)", detail: "Random · 3 levels · Nested in L × E" }
+          ],
+          replicationNote: "Replication: n = 3 replicates (bottles) per sampling point (residual error e, not a factor).",
+          explanation: {
+            solution: "Latitude (<i>L</i>) and Season (<i>E</i>) are orthogonal (<i>L</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>L</i> × <i>E</i><sub>ab</sub>). Because the 3 sampling points are newly selected and distinct for each Latitude × Season combination (18 points total), Point is nested in the interaction: <i>P</i>(<i>L</i> × <i>E</i>)<sub>c(ab)</sub>.",
+            errors: "Writing <i>P</i>(<i>L</i>) + <i>E</i> × <i>P</i>(<i>L</i>) is a frequent mistake that assumes the exact same fixed moorings were revisited in both seasons, which is not the case here.",
+            tips: "The <i>n</i> = 3 bottles collected at each point estimate residual error <i>e</i><sub>n(abc)</sub>; always remember that replicates are never a factor in the linear model.",
+            related: [
+              "<strong>F-ratio denominator:</strong> <i>L</i>, <i>E</i>, and <i>L</i> × <i>E</i> all share <strong><i>MS</i><sub>P(L × E)</sub></strong> as their denominator.",
+              "<strong>Degrees of freedom:</strong> <i>L</i> = 2; <i>E</i> = 1; <i>L</i> × <i>E</i> = 2; <i>P</i>(<i>L</i> × <i>E</i>) = (3 - 1)·3·2 = 12; Residual = (3 - 1)·3·2·3 = 36; Total = 53."
+            ]
+          }
+        },
+        correctAnswer: "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>L</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>L</i> × <i>E</i><sub>ab</sub> + <i>P</i>(<i>L</i> × <i>E</i>)<sub>c(ab)</sub> + <i>e</i><sub>n(abc)</sub>",
+        wrongAnswers: [
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>L</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>L</i> × <i>E</i><sub>ab</sub> + <i>P</i>(<i>L</i>)<sub>c(a)</sub> + <i>E</i> × <i>P</i>(<i>L</i>)<sub>bc(a)</sub> + <i>e</i><sub>n(abc)</sub>",
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>L</i><sub>a</sub> + <i>E</i>(<i>L</i>)<sub>b(a)</sub> + <i>P</i>(<i>E</i>)<sub>c(b)</sub> + <i>e</i><sub>n(abc)</sub>",
+          "<i>X</i><sub>abcn</sub> = <i>&mu;</i> + <i>L</i><sub>a</sub> + <i>E</i><sub>b</sub> + <i>P</i><sub>c</sub> + <i>L</i> × <i>E</i> × <i>P</i><sub>abc</sub> + <i>e</i><sub>n(abc)</sub>"
+        ]
+      }
+    ];
+
+    // Estado de la aplicación
+    let currentLang = 'es';
+    let activeGuideTab = 1;
+    let activeDeck = [...quizData];
+    let currentIndex = 0;
+    let userAnswers = {}; // { questionId: { selectedIndex, isCorrect, options } }
+    let hintVisible = false;
+
+    // Cambiar idioma dinámicamente conservando progreso exacto
+    function setLanguage(lang) {
+      if (lang !== 'es' && lang !== 'en') return;
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      const t = i18n[currentLang];
+      document.title = t.pageTitle;
+
+      // Actualizar estilo de botones ESP / ENG
+      const btnEs = document.getElementById('langBtnEs');
+      const btnEn = document.getElementById('langBtnEn');
+      if (lang === 'es') {
+        btnEs.className = 'px-2.5 py-1 rounded-lg transition bg-sky-600 text-white cursor-pointer';
+        btnEn.className = 'px-2.5 py-1 rounded-lg transition text-slate-300 hover:text-white cursor-pointer';
+      } else {
+        btnEn.className = 'px-2.5 py-1 rounded-lg transition bg-sky-600 text-white cursor-pointer';
+        btnEs.className = 'px-2.5 py-1 rounded-lg transition text-slate-300 hover:text-white cursor-pointer';
+      }
+
+      // Actualizar textos estáticos de la interfaz
+      document.getElementById('appTitle').textContent = t.appTitle;
+      document.getElementById('appSubtitle').textContent = t.appSubtitle;
+      document.getElementById('headerCardLabel').textContent = t.headerCardLabel;
+      document.getElementById('headerScoreLabel').textContent = t.headerScoreLabel;
+      document.getElementById('guideOpenBtnText').textContent = t.guideOpenBtnText;
+      document.getElementById('selectModelPrompt').textContent = t.selectModelPrompt;
+      document.getElementById('hintBtnText').textContent = t.hintBtnText;
+      document.getElementById('hintFactorsTitle').textContent = t.hintFactorsTitle;
+      document.getElementById('panelTitleSolution').textContent = t.panelTitleSolution;
+      document.getElementById('panelTitleErrors').textContent = t.panelTitleErrors;
+      document.getElementById('panelTitleTips').textContent = t.panelTitleTips;
+      document.getElementById('panelTitleRelated').textContent = t.panelTitleRelated;
+      document.getElementById('prevBtnText').textContent = t.prevBtnText;
+      document.getElementById('summaryMainTitle').textContent = t.summaryMainTitle;
+      document.getElementById('summaryReviewHeading').textContent = t.summaryReviewHeading;
+      document.getElementById('resetAllBtn').textContent = t.resetAllBtn;
+      document.getElementById('guideModalTitle').textContent = t.guideModalTitle;
+      document.getElementById('guideModalSubtitle').textContent = t.guideModalSubtitle;
+      document.getElementById('closeGuideBtn').title = t.closeGuideTooltip;
+      document.getElementById('footerText').textContent = t.footerText;
+
+      // Actualizar pestañas del modal de Chuleta
+      t.guideTabs.forEach((label, i) => {
+        document.getElementById(`tabBtn${i + 1}`).textContent = label;
+      });
+      renderGuideContent();
+
+      // Re-renderizar vista activa (tarjeta en curso o resumen final)
+      const isSummaryOpen = !document.getElementById('summaryContainer').classList.contains('hidden');
+      if (isSummaryOpen) {
+        showSummary();
+      } else {
+        renderCard();
+      }
+    }
+
+    // Barajar opciones (Fisher-Yates)
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Inicializar opciones barajadas por tarjeta
+    function ensureCardOptions(card) {
+      if (!userAnswers[card.id]) {
+        const allOpts = [
+          { html: card.correctAnswer, isCorrect: true },
+          ...card.wrongAnswers.map(w => ({ html: w, isCorrect: false }))
+        ];
+        userAnswers[card.id] = {
+          options: shuffleArray(allOpts),
+          selectedIndex: null,
+          isCorrect: null
+        };
+      }
+      return userAnswers[card.id];
+    }
+
+    // Renderizar píldoras de navegación superior
+    function renderPills() {
+      const container = document.getElementById('cardPills');
+      const t = i18n[currentLang];
+      container.innerHTML = '';
+
+      activeDeck.forEach((card, idx) => {
+        const state = userAnswers[card.id];
+        const isCurrent = idx === currentIndex;
+        let btnClasses = 'w-8 h-8 rounded-lg text-xs font-bold transition flex items-center justify-center cursor-pointer border ';
+
+        if (isCurrent) {
+          btnClasses += 'ring-2 ring-sky-500 ring-offset-1 ';
+        }
+
+        if (state && state.selectedIndex !== null) {
+          if (state.isCorrect) {
+            btnClasses += 'bg-emerald-100 text-emerald-800 border-emerald-300';
+          } else {
+            btnClasses += 'bg-rose-100 text-rose-800 border-rose-300';
+          }
+        } else {
+          btnClasses += isCurrent
+            ? 'bg-sky-600 text-white border-sky-600'
+            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100';
+        }
+
+        const btn = document.createElement('button');
+        btn.className = btnClasses;
+        btn.textContent = idx + 1;
+        btn.title = t.pillTooltip(idx + 1);
+        btn.onclick = () => {
+          currentIndex = idx;
+          hintVisible = false;
+          renderCard();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // Actualizar marcador y barra de progreso
+    function updateHeaderStats() {
+      const answeredCount = Object.values(userAnswers).filter(a => a.selectedIndex !== null).length;
+      const correctCount = Object.values(userAnswers).filter(a => a.isCorrect === true).length;
+
+      document.getElementById('headerCardProgress').textContent = `${currentIndex + 1} / ${activeDeck.length}`;
+      document.getElementById('scoreDisplay').textContent = `${correctCount} / ${answeredCount}`;
+      const progressPct = ((currentIndex + 1) / activeDeck.length) * 100;
+      document.getElementById('progressBar').style.width = `${progressPct}%`;
+    }
+
+    // Renderizar la tarjeta actual
+    function renderCard() {
+      document.getElementById('summaryContainer').classList.add('hidden');
+      document.getElementById('quizContainer').classList.remove('hidden');
+
+      const t = i18n[currentLang];
+      const card = activeDeck[currentIndex];
+      const localized = card[currentLang];
+      const state = ensureCardOptions(card);
+      const isAnswered = state.selectedIndex !== null;
+
+      // Textos y etiquetas
+      document.getElementById('cardCounterText').textContent = t.cardCounterText(currentIndex + 1, activeDeck.length);
+      document.getElementById('topicBadge').textContent = localized.topic;
+      document.getElementById('questionText').innerHTML = localized.question;
+
+      // Badge de categoría de diseño (se muestra tras responder)
+      const designBadge = document.getElementById('designTypeBadge');
+      if (isAnswered) {
+        designBadge.textContent = localized.designLabel;
+        designBadge.classList.remove('hidden');
+      } else {
+        designBadge.classList.add('hidden');
+      }
+
+      // Pista: Factores Experimentales vs. Replicación (estrictamente separados)
+      const hintDetailsBox = document.getElementById('hintDetailsBox');
+      const factorTagsContainer = document.getElementById('factorTagsContainer');
+      const replicationInfoText = document.getElementById('replicationInfoText');
+      const hintBtn = document.getElementById('hintBtn');
+
+      factorTagsContainer.innerHTML = localized.factors.map(f => `
+        <span class="text-xs bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg shadow-2xs">
+          <strong class="text-slate-900">${f.name}:</strong> ${f.detail}
+        </span>
+      `).join('');
+
+      replicationInfoText.textContent = localized.replicationNote;
+
+      if (isAnswered || hintVisible) {
+        hintDetailsBox.classList.remove('hidden');
+        hintBtn.classList.add('hidden');
+      } else {
+        hintDetailsBox.classList.add('hidden');
+        hintBtn.classList.remove('hidden');
+      }
+
+      // Renderizar opciones de respuesta
+      const optionsList = document.getElementById('optionsList');
+      optionsList.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      state.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.disabled = isAnswered;
+
+        let baseClass = 'w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between gap-3 ';
+        let letterClass = 'w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ';
+        let iconHtml = '';
+
+        if (!isAnswered) {
+          baseClass += 'bg-slate-50/70 hover:bg-sky-50/80 border-slate-200 hover:border-sky-500 cursor-pointer group';
+          letterClass += 'bg-white border border-slate-300 text-slate-600 group-hover:bg-sky-600 group-hover:text-white group-hover:border-sky-600';
+        } else {
+          if (opt.isCorrect) {
+            baseClass += 'bg-emerald-50 border-emerald-500 text-emerald-950 shadow-2xs';
+            letterClass += 'bg-emerald-600 text-white';
+            iconHtml = `<svg class="w-6 h-6 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+          } else if (idx === state.selectedIndex && !opt.isCorrect) {
+            baseClass += 'bg-rose-50 border-rose-500 text-rose-950';
+            letterClass += 'bg-rose-600 text-white';
+            iconHtml = `<svg class="w-6 h-6 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+          } else {
+            baseClass += 'bg-slate-50 border-slate-200 opacity-55';
+            letterClass += 'bg-slate-200 text-slate-500';
+          }
+        }
+
+        btn.className = baseClass;
+        btn.innerHTML = `
+          <div class="flex items-center gap-3 overflow-x-auto">
+            <span class="${letterClass}">${letters[idx]}</span>
+            <span class="math-eq text-base sm:text-lg whitespace-nowrap">${opt.html}</span>
+          </div>
+          ${iconHtml}
+        `;
+
+        if (!isAnswered) {
+          btn.onclick = () => handleSelectAnswer(idx);
+        }
+
+        optionsList.appendChild(btn);
+      });
+
+      // Panel didáctico de 4 bloques
+      const expPanel = document.getElementById('explanationPanel');
+      if (isAnswered) {
+        expPanel.classList.remove('hidden');
+        renderExplanation(card, state.isCorrect);
+      } else {
+        expPanel.classList.add('hidden');
+      }
+
+      // Botones Anterior / Siguiente
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      const nextBtnText = document.getElementById('nextBtnText');
+      if (currentIndex === activeDeck.length - 1) {
+        nextBtnText.textContent = t.viewSummaryBtnText;
+      } else {
+        nextBtnText.textContent = t.nextBtnText;
+      }
+
+      renderPills();
+      updateHeaderStats();
+    }
+
+    // Mostrar pista de estructura del diseño
+    function toggleFactorHint() {
+      hintVisible = true;
+      renderCard();
+    }
+
+    // Manejar selección de respuesta
+    function handleSelectAnswer(selectedIndex) {
+      const card = activeDeck[currentIndex];
+      const state = userAnswers[card.id];
+      if (state.selectedIndex !== null) return;
+
+      state.selectedIndex = selectedIndex;
+      state.isCorrect = state.options[selectedIndex].isCorrect;
+
+      renderCard();
+    }
+
+    // Rellenar el panel pedagógico de 4 bloques
+    function renderExplanation(card, isCorrect) {
+      const t = i18n[currentLang];
+      const localized = card[currentLang];
+      const banner = document.getElementById('resultBanner');
+
+      if (isCorrect) {
+        banner.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-300 bg-emerald-50 text-emerald-950 flex items-start gap-3.5 shadow-2xs';
+        banner.innerHTML = `
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-lg">✓</div>
+          <div>
+            <h4 class="font-bold text-base text-emerald-900">${t.bannerCorrectTitle}</h4>
+            <p class="text-sm text-emerald-800 mt-0.5">${t.bannerCorrectDesc} <span class="math-eq font-semibold bg-white/90 px-2.5 py-0.5 rounded border border-emerald-200 inline-block mt-1">${card.correctAnswer}</span></p>
+          </div>
+        `;
+      } else {
+        banner.className = 'rounded-2xl p-4 sm:p-5 border border-rose-300 bg-rose-50 text-rose-950 flex items-start gap-3.5 shadow-2xs';
+        banner.innerHTML = `
+          <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-lg">✕</div>
+          <div>
+            <h4 class="font-bold text-base text-rose-900">${t.bannerWrongTitle}</h4>
+            <p class="text-sm text-rose-800 mt-0.5">${t.bannerWrongDesc} <span class="math-eq font-semibold bg-white/95 text-slate-900 px-2.5 py-0.5 rounded border border-rose-200 inline-block mt-1">${card.correctAnswer}</span></p>
+          </div>
+        `;
+      }
+
+      document.getElementById('solutionBreakdown').innerHTML = localized.explanation.solution;
+      document.getElementById('commonErrors').innerHTML = localized.explanation.errors;
+      document.getElementById('studyTips').innerHTML = localized.explanation.tips;
+      document.getElementById('relatedConcepts').innerHTML = localized.explanation.related
+        .map(item => `<p class="math-eq">• ${item}</p>`)
+        .join('');
+    }
+
+    // Navegación entre tarjetas
+    function navigateCard(delta) {
+      const nextIdx = currentIndex + delta;
+      if (nextIdx >= 0 && nextIdx < activeDeck.length) {
+        currentIndex = nextIdx;
+        hintVisible = false;
+        renderCard();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (nextIdx >= activeDeck.length) {
+        showSummary();
+      }
+    }
+
+    // Pantalla de resumen final
+    function showSummary() {
+      document.getElementById('quizContainer').classList.add('hidden');
+      document.getElementById('summaryContainer').classList.remove('hidden');
+
+      const t = i18n[currentLang];
+      const total = activeDeck.length;
+      const correct = activeDeck.filter(c => userAnswers[c.id]?.isCorrect === true).length;
+      const unanswered = activeDeck.filter(c => userAnswers[c.id]?.selectedIndex === null).length;
+
+      let summaryMsg = t.summaryScore(correct, total, Math.round((correct / total) * 100));
+      if (unanswered > 0) {
+        summaryMsg += t.summaryUnanswered(unanswered);
+      }
+      document.getElementById('finalScoreSummary').innerHTML = summaryMsg;
+
+      // Desglose por categoría de diseño
+      const categories = ['Ortogonal', 'Anidado', 'Mixto'];
+      const catContainer = document.getElementById('categoryBreakdown');
+      catContainer.innerHTML = categories.map(catKey => {
+        const items = activeDeck.filter(c => c.designCategory === catKey);
+        if (items.length === 0) return '';
+        const catCorrect = items.filter(c => userAnswers[c.id]?.isCorrect === true).length;
+        const pct = Math.round((catCorrect / items.length) * 100);
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">${t.catTitles[catKey]}</div>
+            <div class="text-2xl font-bold text-sky-700">${catCorrect} / ${items.length}</div>
+            <div class="text-xs text-slate-500 mt-1">${t.catAccuracyPct(pct)}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Cuadrícula de revisión
+      const reviewGrid = document.getElementById('reviewGrid');
+      reviewGrid.innerHTML = activeDeck.map((card, idx) => {
+        const st = userAnswers[card.id];
+        let badge = `<span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">${t.statusUnanswered}</span>`;
+        if (st?.selectedIndex !== null) {
+          badge = st.isCorrect
+            ? `<span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${t.statusCorrect}</span>`
+            : `<span class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-800">${t.statusWrong}</span>`;
+        }
+        return `
+          <button onclick="jumpToCard(${idx})" class="text-left p-3 rounded-xl border border-slate-200 hover:border-sky-400 bg-white flex items-center justify-between gap-2 transition cursor-pointer">
+            <div class="truncate">
+              <span class="text-xs font-bold text-slate-400 mr-1.5">#${idx + 1}</span>
+              <span class="text-xs font-semibold text-slate-700">${card[currentLang].designLabel}</span>
+            </div>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+
+      // Botón para repasar solo falladas
+      const missed = activeDeck.filter(c => userAnswers[c.id]?.isCorrect !== true);
+      const retryWrongBtn = document.getElementById('retryWrongBtn');
+      if (missed.length > 0 && missed.length < activeDeck.length) {
+        retryWrongBtn.classList.remove('hidden');
+        retryWrongBtn.textContent = t.retryWrongBtn(missed.length);
+      } else {
+        retryWrongBtn.classList.add('hidden');
+      }
+    }
+
+    function jumpToCard(idx) {
+      currentIndex = idx;
+      hintVisible = false;
+      renderCard();
+    }
+
+    function retryMissedOnly() {
+      const missed = activeDeck.filter(c => userAnswers[c.id]?.isCorrect !== true);
+      if (missed.length === 0) return;
+      missed.forEach(c => delete userAnswers[c.id]);
+      activeDeck = missed;
+      currentIndex = 0;
+      hintVisible = false;
+      renderCard();
+    }
+
+    function resetAll() {
+      activeDeck = [...quizData];
+      userAnswers = {};
+      currentIndex = 0;
+      hintVisible = false;
+      renderCard();
+    }
+
+    // Control del Modal / Drawer de Chuleta y Pestañas
+    function toggleGuide(show) {
+      const modal = document.getElementById('guideModal');
+      if (show) {
+        renderGuideContent();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function switchGuideTab(tabNum) {
+      activeGuideTab = tabNum;
+      document.querySelectorAll('.guide-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-600', 'text-white');
+        btn.classList.add('bg-white', 'text-slate-600');
+      });
+      const activeBtn = document.getElementById(`tabBtn${tabNum}`);
+      activeBtn.classList.remove('bg-white', 'text-slate-600');
+      activeBtn.classList.add('bg-sky-600', 'text-white');
+
+      renderGuideContent();
+    }
+
+    function renderGuideContent() {
+      const container = document.getElementById('guideContentContainer');
+      container.innerHTML = i18n[currentLang].guideSections[activeGuideTab];
+    }
+
+    // Arranque inicial
+    window.onload = function () {
+      renderGuideContent();
+      renderCard();
+    };
+  </script>
+</body>
+</html>
