@@ -21,21 +21,6 @@ Aplicación Web online, ideal para usar en cualquier lugar, desde el móvil, tab
 3. Revisa el diagnóstico de tu respuesta y consulta la **Guía Rápida / Chuleta/Cheatsheet** en cualquier momento desde la barra superior.
 4. Al completar el cuestionario, utiliza el botón de resumen para hacer un **repaso de fallos y errores comunes**.
 
-## 📚 Diseños incluidos
-
-| # | Categoría | Caso práctico | Modelo lineal correcto |
-|:-:|:---|:---|:---|
-| 1 | Ortogonal | Reservas marinas (Protección × Región) | $X_{ijk} = \mu + P_i + R_j + P \times R_{ij} + e_{k(ij)}$ |
-| 2 | Anidado | Praderas marinas (*Posidonia oceanica*) | $X_{ijk} = \mu + H_i + P(H)_{j(i)} + e_{k(ij)}$ |
-| 3 | Mixto | Intermareal rocoso (Impacto × Época, Playa anidada) | $X_{abcn} = \mu + I_a + E_b + I \times E_{ab} + P(I \times E)_{c(ab)} + e_{n(abc)}$ |
-| 4 | Mixto | Fitoplancton en bahías, estaciones y mareas | $X_{abcn} = \mu + B_a + M_b + B \times M_{ab} + E(B)_{c(a)} + M \times E(B)_{bc(a)} + e_{n(abc)}$ |
-| 5 | Ortogonal | Gorgonias (3 factores cruzados) | $X_{ijkn} = \mu + O_i + P_j + T_k + O\times P_{ij} + O\times T_{ik} + P\times T_{jk} + O\times P\times T_{ijk} + e_{n(ijk)}$ |
-| 6 | Anidado | Copépodos (jerárquico de 3 niveles) | $X_{ijkn} = \mu + Z_i + T(Z)_{j(i)} + L(T(Z))_{k(j(i))} + e_{n(ijk)}$ |
-| 7 | Anidado | Acuicultura (control de pseudorreplicación) | $X_{ijk} = \mu + S_i + A(S)_{j(i)} + e_{k(ij)}$ |
-| 8 | Ortogonal | Fondos blandos (Sedimento fijo × Año aleatorio) | $X_{ijk} = \mu + S_i + A_j + S \times A_{ij} + e_{k(ij)}$ |
-| 9 | Mixto | Erizos en islas, calas y sustratos | $X_{abcn} = \mu + I_a + S_b + I \times S_{ab} + C(I)_{c(a)} + S \times C(I)_{bc(a)} + e_{n(abc)}$ |
-| 10 | Mixto | Salinidad superficial en mar abierto | $X_{abcn} = \mu + L_a + E_b + L \times E_{ab} + P(L \times E)_{c(ab)} + e_{n(abc)}$ |
-
 ## 👨‍🏫 Créditos y Licencia
 
 Desarrollado a partir del material de docencia del **Prof. Jose Jacobo Zubcoff** (*Universidad de Alicante*).
